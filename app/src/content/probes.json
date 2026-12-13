@@ -1,0 +1,605 @@
+{
+  "version": 1,
+  "probes": {
+    "neg-sub:Positive": {
+      "rule": "When there are two minus signs, the answer is always positive.",
+      "stem": "What is \\((-10) - (-6)\\)?",
+      "choices": [
+        {"key": "A", "tex": "4", "ruleAnswer": true},
+        {"key": "B", "tex": "-16"},
+        {"key": "C", "tex": "-4", "correct": true},
+        {"key": "D", "tex": "16"}
+      ],
+      "reveal": "If you use the rule 'two minus signs make the answer positive', you get 4. But you start at -10 and move only 6 to the right, so you are still below zero.",
+      "explain": "Subtracting a negative is the same as adding the positive: (-10) - (-6) = -10 + 6. Start at -10 on a number line and move 6 steps to the right. You land on -4. The two minus signs turn into a plus, but the answer can still be negative.",
+      "check": {
+        "stem": "What is \\((-12) - (-5)\\)?",
+        "choices": [
+          {"key": "A", "tex": "-7", "correct": true},
+          {"key": "B", "tex": "17"},
+          {"key": "C", "tex": "7", "ruleAnswer": true},
+          {"key": "D", "tex": "-17"}
+        ],
+        "why": "(-12) - (-5) = -12 + 5 = -7. Start at -12 and move 5 to the right. You are still below zero."
+      }
+    },
+    "neg-sub:Tacking": {
+      "rule": "Work with the numbers without their signs, then put a minus sign on the answer because the numbers were negative.",
+      "stem": "What is \\((-4) - (-9)\\)?",
+      "choices": [
+        {"key": "A", "tex": "-13"},
+        {"key": "B", "tex": "-5", "ruleAnswer": true},
+        {"key": "C", "tex": "13"},
+        {"key": "D", "tex": "5", "correct": true}
+      ],
+      "reveal": "If you use the rule 'work out 9 - 4, then add a minus sign', you get -5. But you start at -4 and move 9 to the right, which takes you past zero.",
+      "explain": "(-4) - (-9) = -4 + 9. Start at -4 on a number line and move 9 steps to the right. Four steps take you to 0, and five more take you to 5. The sign of the answer comes from where you land, not from the signs in the question.",
+      "check": {
+        "stem": "What is \\((-3) - (-10)\\)?",
+        "choices": [
+          {"key": "A", "tex": "-7", "ruleAnswer": true},
+          {"key": "B", "tex": "7", "correct": true},
+          {"key": "C", "tex": "-13"},
+          {"key": "D", "tex": "13"}
+        ],
+        "why": "(-3) - (-10) = -3 + 10 = 7. Start at -3 and move 10 to the right. You pass zero and land on 7."
+      }
+    },
+    "decimal-compare:Whole_numbers_larger": {
+      "rule": "A number with no decimal point is bigger than any number with a decimal point.",
+      "stem": "Which number is the greatest?",
+      "choices": [
+        {"key": "A", "tex": "6.9"},
+        {"key": "B", "tex": "7.25", "correct": true},
+        {"key": "C", "tex": "7", "ruleAnswer": true},
+        {"key": "D", "tex": "7.08"}
+      ],
+      "reveal": "If you use the rule 'the number with no decimal point is biggest', you get 7. But 7.25 is 7 and a bit more, so it must be greater than 7.",
+      "explain": "The digits after the point add to the whole number. 7.25 means 7 ones, 2 tenths and 5 hundredths, so it is more than 7. Compare the ones first: 7, 7.25 and 7.08 all have 7 ones. Then compare the tenths: 7.25 has 2, while 7 and 7.08 have 0. So 7.25 is greatest.",
+      "check": {
+        "stem": "Which number is the greatest?",
+        "choices": [
+          {"key": "A", "tex": "3", "ruleAnswer": true},
+          {"key": "B", "tex": "3.04"},
+          {"key": "C", "tex": "2.95"},
+          {"key": "D", "tex": "3.6", "correct": true}
+        ],
+        "why": "3.6 is 3 ones and 6 tenths, so it is more than 3. It also has more tenths than 3.04, which has 0 tenths."
+      }
+    },
+    "decimal-compare:Longer_is_bigger": {
+      "rule": "The decimal with the most digits after the point is the biggest.",
+      "stem": "Which number is the greatest?",
+      "choices": [
+        {"key": "A", "tex": "5.123", "ruleAnswer": true},
+        {"key": "B", "tex": "5.08"},
+        {"key": "C", "tex": "5.6", "correct": true},
+        {"key": "D", "tex": "5.4"}
+      ],
+      "reveal": "If you use the rule 'more digits after the point means bigger', you get 5.123. But 5.123 has only 1 tenth, while 5.6 has 6 tenths, so 5.6 is greater.",
+      "explain": "Compare place by place from the left. All four numbers have 5 ones. Next look at the tenths: 5.6 has 6, 5.4 has 4, 5.123 has 1 and 5.08 has 0. So 5.6 is greatest. Digits further to the right are worth less, so extra digits do not make a number bigger.",
+      "check": {
+        "stem": "Which number is the greatest?",
+        "choices": [
+          {"key": "A", "tex": "2.9", "correct": true},
+          {"key": "B", "tex": "2.875"},
+          {"key": "C", "tex": "2.38"},
+          {"key": "D", "tex": "2.0456", "ruleAnswer": true}
+        ],
+        "why": "All four numbers have 2 ones. Compare the tenths: 2.9 has 9, which is more than 8, 3 or 0. So 2.9 is greatest."
+      }
+    },
+    "decimal-compare:Shorter_is_bigger": {
+      "rule": "The decimal with the fewest digits after the point is the biggest.",
+      "stem": "Which number is the greatest?",
+      "choices": [
+        {"key": "A", "tex": "0.405"},
+        {"key": "B", "tex": "0.4", "ruleAnswer": true},
+        {"key": "C", "tex": "0.38"},
+        {"key": "D", "tex": "0.45", "correct": true}
+      ],
+      "reveal": "If you use the rule 'fewer digits after the point means bigger', you get 0.4. But 0.4 is the same as 0.40, and 0.45 is 5 hundredths more than that.",
+      "explain": "Give every number the same number of decimal places by writing zeros at the end: 0.400, 0.450, 0.405 and 0.380. Now compare them as thousandths: 450 is the largest, so 0.45 is greatest. The length of a decimal does not tell you its size.",
+      "check": {
+        "stem": "Which number is the greatest?",
+        "choices": [
+          {"key": "A", "tex": "1.705"},
+          {"key": "B", "tex": "1.75", "correct": true},
+          {"key": "C", "tex": "1.69"},
+          {"key": "D", "tex": "1.7", "ruleAnswer": true}
+        ],
+        "why": "Write them all with three decimal places: 1.705, 1.750, 1.690 and 1.700. The largest is 1.750, so 1.75 is greatest."
+      }
+    },
+    "decimal-compare:Ignores_zeroes": {
+      "rule": "Zeros straight after the decimal point do not count, so 3.08 is the same as 3.8.",
+      "stem": "Which number is the greatest?",
+      "choices": [
+        {"key": "A", "tex": "3.5", "correct": true},
+        {"key": "B", "tex": "3.41"},
+        {"key": "C", "tex": "3.08", "ruleAnswer": true},
+        {"key": "D", "tex": "3.006"}
+      ],
+      "reveal": "If you ignore the zero in 3.08, you read it as 3.8 and choose it. But 3.08 has 0 tenths and 8 hundredths, so it is less than 3.5.",
+      "explain": "A zero after the point holds a place. In 3.08 the 0 is in the tenths place, so the 8 is only 8 hundredths. Compare the tenths: 3.5 has 5, 3.41 has 4, and 3.08 and 3.006 have 0. So 3.5 is greatest.",
+      "check": {
+        "stem": "Which number is the greatest?",
+        "choices": [
+          {"key": "A", "tex": "6.65"},
+          {"key": "B", "tex": "6.09", "ruleAnswer": true},
+          {"key": "C", "tex": "6.008"},
+          {"key": "D", "tex": "6.7", "correct": true}
+        ],
+        "why": "Compare the tenths: 6.7 has 7, 6.65 has 6, and 6.09 and 6.008 have 0. So 6.7 is greatest."
+      }
+    },
+    "frac-add:Adding_across": {
+      "rule": "To add fractions, add the top numbers and add the bottom numbers.",
+      "stem": "\\(\\frac{1}{2}+\\frac{1}{3}=\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{2}{6}"},
+        {"key": "B", "tex": "\\frac{5}{6}", "correct": true},
+        {"key": "C", "tex": "\\frac{2}{5}", "ruleAnswer": true},
+        {"key": "D", "tex": "\\frac{5}{12}"}
+      ],
+      "reveal": "If you add tops and bottoms, you get 2/5. But 2/5 is less than 1/2, and adding 1/3 to 1/2 must give more than 1/2.",
+      "explain": "You can only add fractions when the pieces are the same size. Use sixths: 1/2 = 3/6 and 1/3 = 2/6. Now add the number of sixths: 3/6 + 2/6 = 5/6. The bottom stays 6 because the pieces are still sixths.",
+      "check": {
+        "stem": "\\(\\frac{1}{5}+\\frac{3}{4}=\\)",
+        "choices": [
+          {"key": "A", "tex": "\\frac{4}{9}", "ruleAnswer": true},
+          {"key": "B", "tex": "\\frac{4}{20}"},
+          {"key": "C", "tex": "\\frac{19}{40}"},
+          {"key": "D", "tex": "\\frac{19}{20}", "correct": true}
+        ],
+        "why": "1/5 = 4/20 and 3/4 = 15/20. Add the twentieths: 4/20 + 15/20 = 19/20."
+      }
+    },
+    "frac-add:Denominator-only_change": {
+      "rule": "Find a common bottom number, then add the top numbers without changing them.",
+      "stem": "\\(\\frac{2}{3}+\\frac{1}{5}=\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{3}{15}", "ruleAnswer": true},
+        {"key": "B", "tex": "\\frac{13}{15}", "correct": true},
+        {"key": "C", "tex": "\\frac{3}{8}"},
+        {"key": "D", "tex": "\\frac{13}{30}"}
+      ],
+      "reveal": "If you change only the bottom numbers, you get 3/15. But 2/3 is not the same as 2/15: two thirds is much bigger than two fifteenths.",
+      "explain": "When you change the bottom, you must change the top by the same factor. 2/3 = 10/15 (multiply top and bottom by 5) and 1/5 = 3/15 (multiply top and bottom by 3). Then add: 10/15 + 3/15 = 13/15.",
+      "check": {
+        "stem": "\\(\\frac{1}{2}+\\frac{3}{7}=\\)",
+        "choices": [
+          {"key": "A", "tex": "\\frac{4}{9}"},
+          {"key": "B", "tex": "\\frac{13}{28}"},
+          {"key": "C", "tex": "\\frac{13}{14}", "correct": true},
+          {"key": "D", "tex": "\\frac{4}{14}", "ruleAnswer": true}
+        ],
+        "why": "1/2 = 7/14 and 3/7 = 6/14. Add the fourteenths: 7/14 + 6/14 = 13/14."
+      }
+    },
+    "frac-add:Incorrect_equivalent_fraction_addition": {
+      "rule": "After making equivalent fractions, add the top numbers and also add the bottom numbers.",
+      "stem": "\\(\\frac{1}{2}+\\frac{1}{5}=\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{7}{10}", "correct": true},
+        {"key": "B", "tex": "\\frac{2}{7}"},
+        {"key": "C", "tex": "\\frac{2}{10}"},
+        {"key": "D", "tex": "\\frac{7}{20}", "ruleAnswer": true}
+      ],
+      "reveal": "If you add the bottoms too, you get 7/20. But 7/20 is less than 1/2, and adding 1/5 to 1/2 must give more than 1/2.",
+      "explain": "The bottom number names the size of the pieces. 1/2 = 5/10 and 1/5 = 2/10, so both are counted in tenths. 5 tenths plus 2 tenths is 7 tenths, just as 5 cm plus 2 cm is 7 cm. So the answer is 7/10.",
+      "check": {
+        "stem": "\\(\\frac{3}{5}+\\frac{1}{4}=\\)",
+        "choices": [
+          {"key": "A", "tex": "\\frac{4}{9}"},
+          {"key": "B", "tex": "\\frac{17}{40}", "ruleAnswer": true},
+          {"key": "C", "tex": "\\frac{17}{20}", "correct": true},
+          {"key": "D", "tex": "\\frac{4}{20}"}
+        ],
+        "why": "3/5 = 12/20 and 1/4 = 5/20. Twelve twentieths plus five twentieths is seventeen twentieths, so the answer is 17/20."
+      }
+    },
+    "frac-times-whole:Duplication": {
+      "rule": "To multiply a fraction by a whole number, multiply the top and the bottom by it.",
+      "stem": "Calculate \\(\\frac{2}{5}\\times 3\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{6}{15}", "ruleAnswer": true},
+        {"key": "B", "tex": "\\frac{2}{15}"},
+        {"key": "C", "tex": "3\\frac{2}{5}"},
+        {"key": "D", "tex": "1\\frac{1}{5}", "correct": true}
+      ],
+      "reveal": "If you multiply top and bottom by 3, you get 6/15. But 6/15 is equal to 2/5, and three lots of 2/5 must be bigger than 2/5.",
+      "explain": "Three lots of two fifths is six fifths: 2/5 × 3 = 6/5. Only the number of pieces changes; each piece is still a fifth. Six fifths is one whole (5/5) and 1/5 more, so the answer is 1 1/5.",
+      "check": {
+        "stem": "Calculate \\(\\frac{3}{8}\\times 4\\)",
+        "choices": [
+          {"key": "A", "tex": "4\\frac{3}{8}"},
+          {"key": "B", "tex": "1\\frac{1}{2}", "correct": true},
+          {"key": "C", "tex": "\\frac{12}{32}", "ruleAnswer": true},
+          {"key": "D", "tex": "\\frac{3}{32}"}
+        ],
+        "why": "Four lots of three eighths is twelve eighths. 12/8 = 1 4/8 = 1 1/2."
+      }
+    },
+    "frac-times-whole:Inversion": {
+      "rule": "To multiply a fraction by a whole number, multiply the bottom and keep the top the same.",
+      "stem": "Calculate \\(\\frac{2}{3}\\times 4\\)",
+      "choices": [
+        {"key": "A", "tex": "2\\frac{2}{3}", "correct": true},
+        {"key": "B", "tex": "\\frac{2}{12}", "ruleAnswer": true},
+        {"key": "C", "tex": "4\\frac{2}{3}"},
+        {"key": "D", "tex": "\\frac{8}{12}"}
+      ],
+      "reveal": "If you multiply only the bottom, you get 2/12. But 2/12 is smaller than 2/3, and four lots of 2/3 must be bigger than 2/3.",
+      "explain": "Multiplying the bottom makes each piece smaller, which divides the fraction. To multiply, count more pieces of the same size: 2/3 × 4 = 8/3. Eight thirds is two wholes (6/3) and 2/3 more, so the answer is 2 2/3.",
+      "check": {
+        "stem": "Calculate \\(\\frac{4}{7}\\times 3\\)",
+        "choices": [
+          {"key": "A", "tex": "\\frac{12}{21}"},
+          {"key": "B", "tex": "3\\frac{4}{7}"},
+          {"key": "C", "tex": "\\frac{4}{21}", "ruleAnswer": true},
+          {"key": "D", "tex": "1\\frac{5}{7}", "correct": true}
+        ],
+        "why": "Three lots of four sevenths is twelve sevenths. 12/7 = 1 5/7."
+      }
+    },
+    "frac-times-whole:Wrong_Operation": {
+      "rule": "When a whole number is next to a fraction, add it on or write it in front of the fraction.",
+      "stem": "Calculate \\(\\frac{5}{6}\\times 3\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{15}{18}"},
+        {"key": "B", "tex": "2\\frac{1}{2}", "correct": true},
+        {"key": "C", "tex": "\\frac{5}{18}"},
+        {"key": "D", "tex": "3\\frac{5}{6}", "ruleAnswer": true}
+      ],
+      "reveal": "If you add 3 to the fraction, you get 3 5/6. But × 3 means three lots of 5/6. Each lot is less than 1, so the answer must be less than 3.",
+      "explain": "Multiplying by 3 means three lots of 5/6: 5/6 + 5/6 + 5/6 = 15/6. Fifteen sixths is two wholes (12/6) and 3/6 more. So 5/6 × 3 = 2 3/6 = 2 1/2.",
+      "check": {
+        "stem": "Calculate \\(\\frac{3}{4}\\times 5\\)",
+        "choices": [
+          {"key": "A", "tex": "5\\frac{3}{4}", "ruleAnswer": true},
+          {"key": "B", "tex": "\\frac{15}{20}"},
+          {"key": "C", "tex": "3\\frac{3}{4}", "correct": true},
+          {"key": "D", "tex": "\\frac{3}{20}"}
+        ],
+        "why": "Five lots of three quarters is fifteen quarters. 15/4 = 3 3/4."
+      }
+    },
+    "fraction-of-amount:Wrong_Fraction": {
+      "rule": "Work out the other part of the amount, the part the question did not ask for.",
+      "stem": "A box has \\(35\\) pens. \\(\\frac{2}{7}\\) of the pens are blue. How many pens are blue?",
+      "choices": [
+        {"key": "A", "tex": "5"},
+        {"key": "B", "tex": "25", "ruleAnswer": true},
+        {"key": "C", "tex": "10", "correct": true},
+        {"key": "D", "tex": "14"}
+      ],
+      "reveal": "If you work out the other part, you find 5/7 of the pens and get 25. But the question asks for the blue pens, which are 2/7, not the pens that are not blue.",
+      "explain": "Read which part the question asks for: 2/7 of the pens are blue. One seventh of 35 is 35 ÷ 7 = 5. Two sevenths is 5 × 2 = 10. So 10 pens are blue, and the other 25 pens are not blue.",
+      "check": {
+        "stem": "A farm has \\(54\\) animals. \\(\\frac{5}{9}\\) of them are sheep. How many animals are sheep?",
+        "choices": [
+          {"key": "A", "tex": "30", "correct": true},
+          {"key": "B", "tex": "6"},
+          {"key": "C", "tex": "27"},
+          {"key": "D", "tex": "24", "ruleAnswer": true}
+        ],
+        "why": "One ninth of 54 is 54 ÷ 9 = 6. Five ninths is 6 × 5 = 30, so 30 animals are sheep."
+      }
+    },
+    "fraction-of-amount:Incomplete": {
+      "rule": "To find a fraction of an amount, divide by the bottom number and stop there.",
+      "stem": "A school has \\(96\\) tablets. \\(\\frac{5}{8}\\) of them are charged. How many tablets are charged?",
+      "choices": [
+        {"key": "A", "tex": "12", "ruleAnswer": true},
+        {"key": "B", "tex": "36"},
+        {"key": "C", "tex": "48"},
+        {"key": "D", "tex": "60", "correct": true}
+      ],
+      "reveal": "If you divide by 8 and stop, you get 12. But 12 is only one eighth of the tablets, and the question asks for five eighths.",
+      "explain": "Dividing by the bottom number finds one part: 96 ÷ 8 = 12, so one eighth is 12. The top number tells you how many parts to take. Five eighths is 5 lots of 12, which is 60. So 60 tablets are charged.",
+      "check": {
+        "stem": "A cycle route is \\(42\\) km long. A rider has finished \\(\\frac{4}{7}\\) of the route. How many km has the rider finished?",
+        "choices": [
+          {"key": "A", "tex": "18"},
+          {"key": "B", "tex": "24", "correct": true},
+          {"key": "C", "tex": "6", "ruleAnswer": true},
+          {"key": "D", "tex": "21"}
+        ],
+        "why": "One seventh of 42 is 42 ÷ 7 = 6. Four sevenths is 6 × 4 = 24, so the rider has finished 24 km."
+      }
+    },
+    "fraction-of-amount:Irrelevant": {
+      "rule": "Use a quick method that does not use the fraction, such as halving the amount.",
+      "stem": "A library has \\(60\\) new books. \\(\\frac{2}{3}\\) of them are novels. How many books are novels?",
+      "choices": [
+        {"key": "A", "tex": "20"},
+        {"key": "B", "tex": "40", "correct": true},
+        {"key": "C", "tex": "90"},
+        {"key": "D", "tex": "30", "ruleAnswer": true}
+      ],
+      "reveal": "If you halve the amount, you get 30. But halving finds 1/2 of the books, and 2/3 is more than 1/2, so the answer must be more than 30.",
+      "explain": "Use the fraction in the question. The bottom number 3 means split 60 into 3 equal parts: 60 ÷ 3 = 20. The top number 2 means take 2 of those parts: 20 × 2 = 40. So 40 books are novels.",
+      "check": {
+        "stem": "A bag has \\(50\\) sweets. \\(\\frac{3}{10}\\) of them are lemon. How many sweets are lemon?",
+        "choices": [
+          {"key": "A", "tex": "25", "ruleAnswer": true},
+          {"key": "B", "tex": "5"},
+          {"key": "C", "tex": "15", "correct": true},
+          {"key": "D", "tex": "35"}
+        ],
+        "why": "One tenth of 50 is 50 ÷ 10 = 5. Three tenths is 5 × 3 = 15, so 15 sweets are lemon."
+      }
+    },
+    "equivalent-fractions:Additive": {
+      "rule": "Whatever you add to or take away from one bottom number, do the same to the top number.",
+      "stem": "\\(\\frac{A}{20}=\\frac{6}{8}\\). What is the value of \\(A\\)?",
+      "choices": [
+        {"key": "A", "tex": "6"},
+        {"key": "B", "tex": "15", "correct": true},
+        {"key": "C", "tex": "18", "ruleAnswer": true},
+        {"key": "D", "tex": "12"}
+      ],
+      "reveal": "If you add 12 to the top because 20 is 12 more than 8, you get 18. But 18/20 = 9/10 and 6/8 = 3/4, so the two fractions are not equal.",
+      "explain": "Equivalent fractions come from multiplying or dividing the top and bottom by the same number, not adding. First simplify: 6/8 = 3/4. To turn quarters into twentieths, multiply top and bottom by 5: 3/4 = 15/20. So A = 15.",
+      "check": {
+        "stem": "\\(\\frac{A}{9}=\\frac{8}{12}\\). What is the value of \\(A\\)?",
+        "choices": [
+          {"key": "A", "tex": "5", "ruleAnswer": true},
+          {"key": "B", "tex": "8"},
+          {"key": "C", "tex": "3"},
+          {"key": "D", "tex": "6", "correct": true}
+        ],
+        "why": "8/12 simplifies to 2/3. Multiply top and bottom by 3: 2/3 = 6/9, so A = 6."
+      }
+    },
+    "equivalent-fractions:WNB": {
+      "rule": "Equal fractions must have the same top number.",
+      "stem": "\\(\\frac{A}{10}=\\frac{6}{15}\\). What is the value of \\(A\\)?",
+      "choices": [
+        {"key": "A", "tex": "4", "correct": true},
+        {"key": "B", "tex": "6", "ruleAnswer": true},
+        {"key": "C", "tex": "1"},
+        {"key": "D", "tex": "2"}
+      ],
+      "reveal": "If you copy the top number, you get 6. But 6/10 and 6/15 are not equal: tenths are bigger pieces than fifteenths, so 6 tenths is more.",
+      "explain": "Equal fractions can have different tops and bottoms. Simplify 6/15 by dividing top and bottom by 3: 6/15 = 2/5. Then multiply top and bottom by 2 to make tenths: 2/5 = 4/10. So A = 4.",
+      "check": {
+        "stem": "\\(\\frac{A}{21}=\\frac{10}{14}\\). What is the value of \\(A\\)?",
+        "choices": [
+          {"key": "A", "tex": "17"},
+          {"key": "B", "tex": "15", "correct": true},
+          {"key": "C", "tex": "5"},
+          {"key": "D", "tex": "10", "ruleAnswer": true}
+        ],
+        "why": "10/14 simplifies to 5/7. Multiply top and bottom by 3: 5/7 = 15/21, so A = 15."
+      }
+    },
+    "equivalent-fractions:Irrelevant": {
+      "rule": "Simplify the other fraction and use its top number as A, without checking the bottom numbers match.",
+      "stem": "\\(\\frac{A}{15}=\\frac{4}{6}\\). What is the value of \\(A\\)?",
+      "choices": [
+        {"key": "A", "tex": "2", "ruleAnswer": true},
+        {"key": "B", "tex": "4"},
+        {"key": "C", "tex": "10", "correct": true},
+        {"key": "D", "tex": "13"}
+      ],
+      "reveal": "If you simplify 4/6 to 2/3 and stop, you get A = 2. But 2/15 is much smaller than 4/6, so you still need to turn the thirds into fifteenths.",
+      "explain": "Simplifying is a good first step, but you must link it to the other fraction. 4/6 = 2/3. The other bottom number is 15, and 3 × 5 = 15, so multiply top and bottom by 5: 2/3 = 10/15. So A = 10.",
+      "check": {
+        "stem": "\\(\\frac{A}{20}=\\frac{6}{10}\\). What is the value of \\(A\\)?",
+        "choices": [
+          {"key": "A", "tex": "12", "correct": true},
+          {"key": "B", "tex": "16"},
+          {"key": "C", "tex": "3", "ruleAnswer": true},
+          {"key": "D", "tex": "6"}
+        ],
+        "why": "6/10 simplifies to 3/5. Multiply top and bottom by 4: 3/5 = 12/20, so A = 12."
+      }
+    },
+    "inverse-proportion:Multiplying_by_4": {
+      "rule": "When the number of people is multiplied, multiply the time by the same number.",
+      "stem": "It takes \\(5\\) workers \\(60\\) hours to build a fence. How long would it take \\(10\\) workers, working at the same rate?",
+      "choices": [
+        {"key": "A", "tex": "12\\text{ hours}"},
+        {"key": "B", "tex": "120\\text{ hours}", "ruleAnswer": true},
+        {"key": "C", "tex": "60\\text{ hours}"},
+        {"key": "D", "tex": "30\\text{ hours}", "correct": true}
+      ],
+      "reveal": "If you double the time because the workers doubled, you get 120 hours. But twice as many workers share the same job, so it should finish sooner, not later.",
+      "explain": "The job stays the same size. 5 workers for 60 hours is 5 × 60 = 300 worker-hours of work. Shared between 10 workers, that is 300 ÷ 10 = 30 hours. Twice as many workers means half the time.",
+      "check": {
+        "stem": "It takes \\(2\\) pumps \\(36\\) minutes to empty a tank. How long would it take \\(6\\) pumps, working at the same rate?",
+        "choices": [
+          {"key": "A", "tex": "12\\text{ minutes}", "correct": true},
+          {"key": "B", "tex": "18\\text{ minutes}"},
+          {"key": "C", "tex": "108\\text{ minutes}", "ruleAnswer": true},
+          {"key": "D", "tex": "36\\text{ minutes}"}
+        ],
+        "why": "6 pumps is 3 times as many as 2 pumps, so the time is a third: 36 ÷ 3 = 12 minutes."
+      }
+    },
+    "inverse-proportion:Base_rate": {
+      "rule": "Divide the time by the number of people, and that is the answer.",
+      "stem": "It takes \\(3\\) people \\(48\\) hours to clear a garden. How long would it take \\(4\\) people, working at the same rate?",
+      "choices": [
+        {"key": "A", "tex": "36\\text{ hours}", "correct": true},
+        {"key": "B", "tex": "64\\text{ hours}"},
+        {"key": "C", "tex": "16\\text{ hours}", "ruleAnswer": true},
+        {"key": "D", "tex": "48\\text{ hours}"}
+      ],
+      "reveal": "If you divide 48 by 3 and stop, you get 16 hours. But 4 people is only one more person than 3, so the time should be a little less than 48 hours, not a third of it.",
+      "explain": "First find the total work: 3 people × 48 hours = 144 person-hours. Then share it between 4 people: 144 ÷ 4 = 36 hours. Check: 4 people is one more than 3, so the time should be a bit less than 48 hours. 36 hours fits.",
+      "check": {
+        "stem": "It takes \\(2\\) people \\(18\\) days to paint a hall. How long would it take \\(3\\) people, working at the same rate?",
+        "choices": [
+          {"key": "A", "tex": "27\\text{ days}"},
+          {"key": "B", "tex": "9\\text{ days}", "ruleAnswer": true},
+          {"key": "C", "tex": "18\\text{ days}"},
+          {"key": "D", "tex": "12\\text{ days}", "correct": true}
+        ],
+        "why": "The total work is 2 × 18 = 36 person-days. Shared between 3 people, that is 36 ÷ 3 = 12 days."
+      }
+    },
+    "probability-words:Certainty": {
+      "rule": "A probability very close to 1 counts as certain.",
+      "stem": "The probability that a new phone case has no fault is \\(0.99\\). Which word best describes how likely it is that a case has no fault?",
+      "choices": [
+        {"key": "A", "tex": "\\text{Certain}", "ruleAnswer": true},
+        {"key": "B", "tex": "\\text{Likely}", "correct": true},
+        {"key": "C", "tex": "\\text{Even chance}"},
+        {"key": "D", "tex": "\\text{Unlikely}"}
+      ],
+      "reveal": "If you round 0.99 up to 1, you get 'Certain'. But certain means a probability of exactly 1. With 0.99, about 1 case in every 100 still has a fault.",
+      "explain": "On the probability scale, 1 means certain: it always happens. Any probability below 1, even 0.99, leaves a chance that it does not happen. 0.99 is very close to 1, so the best word is likely (very likely), but not certain.",
+      "check": {
+        "stem": "The probability that a seed grows is \\(0.95\\). Which word best describes how likely it is that the seed grows?",
+        "choices": [
+          {"key": "A", "tex": "\\text{Impossible}"},
+          {"key": "B", "tex": "\\text{Even chance}"},
+          {"key": "C", "tex": "\\text{Likely}", "correct": true},
+          {"key": "D", "tex": "\\text{Certain}", "ruleAnswer": true}
+        ],
+        "why": "0.95 is less than 1, so the seed might not grow. It is close to 1, so it is likely, but not certain."
+      }
+    },
+    "probability-words:Scale": {
+      "rule": "A decimal such as 0.7 is a small number, like 0.7 out of 10, so it means unlikely.",
+      "stem": "The probability that a team wins its next match is \\(0.7\\). Which word best describes how likely it is that the team wins?",
+      "choices": [
+        {"key": "A", "tex": "\\text{Likely}", "correct": true},
+        {"key": "B", "tex": "\\text{Certain}"},
+        {"key": "C", "tex": "\\text{Unlikely}", "ruleAnswer": true},
+        {"key": "D", "tex": "\\text{Even chance}"}
+      ],
+      "reveal": "If you read 0.7 as a small number, you get 'Unlikely'. But probabilities only go from 0 to 1, and 0.7 is closer to 1 than to 0.",
+      "explain": "The probability scale runs from 0 (impossible) to 1 (certain), with 0.5 meaning an even chance. 0.7 is more than 0.5, so the event is likely. As a percentage, 0.7 is 70%: the team would win about 7 out of every 10 matches like this.",
+      "check": {
+        "stem": "The probability of picking a red counter from a bag is \\(0.75\\). Which word best describes how likely it is to pick red?",
+        "choices": [
+          {"key": "A", "tex": "\\text{Even chance}"},
+          {"key": "B", "tex": "\\text{Unlikely}", "ruleAnswer": true},
+          {"key": "C", "tex": "\\text{Likely}", "correct": true},
+          {"key": "D", "tex": "\\text{Certain}"}
+        ],
+        "why": "0.75 is between 0.5 and 1, so picking red is more likely than not, but not certain. The best word is likely."
+      }
+    }
+  },
+  "neither": {
+    "neg-sub": {
+      "prompt": "What did you do with the two minus signs in (-9) - (-4)?",
+      "hint": "Think about where -9 is on a number line, and which way you move when you subtract a negative number."
+    },
+    "decimal-compare": {
+      "prompt": "Which digit did you compare first, and how did it show you which number is greatest?",
+      "hint": "Line the numbers up at the decimal point, then compare the digits from left to right."
+    },
+    "frac-add": {
+      "prompt": "How did you make the two fractions use the same size pieces before you added them?",
+      "hint": "Think about what the bottom number tells you about the size of each piece."
+    },
+    "frac-times-whole": {
+      "prompt": "When you multiplied 3/4 by 2, which number changed and which stayed the same? Why?",
+      "hint": "Try writing it as 3/4 + 3/4. What size are the pieces, and how many are there?"
+    },
+    "fraction-of-amount": {
+      "prompt": "What did you work out first, and what did you do with the 5 and the 3 in 3/5?",
+      "hint": "Think about how many beads are in one fifth of the jar, then how many fifths you need."
+    },
+    "equivalent-fractions": {
+      "prompt": "How did you get from 15 to 12 on the bottom, and what did you do to the top number?",
+      "hint": "Try writing 10/15 in a simpler form first. Then think about how to make the bottom 12."
+    },
+    "inverse-proportion": {
+      "prompt": "With more people, does the job take more time or less time? How did you use the 4 and the 12?",
+      "hint": "Work out how many times more people there are, then think about what that does to the time."
+    },
+    "probability-words": {
+      "prompt": "Where does 0.85 sit on a scale from 0 to 1, and what do the two ends of the scale mean?",
+      "hint": "Think about what a probability of 0, of 0.5 and of 1 would each mean."
+    }
+  },
+  "stretch": {
+    "neg-sub": {
+      "stem": "What is \\((-6) - (-11) + (-3)\\)?",
+      "choices": [
+        {"key": "A", "tex": "-20"},
+        {"key": "B", "tex": "2", "correct": true},
+        {"key": "C", "tex": "-2"},
+        {"key": "D", "tex": "8"}
+      ],
+      "why": "(-6) - (-11) = -6 + 11 = 5. Then 5 + (-3) = 5 - 3 = 2."
+    },
+    "decimal-compare": {
+      "stem": "Which list is in order from smallest to largest?",
+      "choices": [
+        {"key": "A", "tex": "0.1,\\ 0.09,\\ 0.15,\\ 0.105"},
+        {"key": "B", "tex": "0.105,\\ 0.09,\\ 0.15,\\ 0.1"},
+        {"key": "C", "tex": "0.09,\\ 0.1,\\ 0.105,\\ 0.15", "correct": true},
+        {"key": "D", "tex": "0.15,\\ 0.105,\\ 0.1,\\ 0.09"}
+      ],
+      "why": "Write them with three decimal places: 0.090, 0.100, 0.105, 0.150. As thousandths, 90 < 100 < 105 < 150."
+    },
+    "frac-add": {
+      "stem": "\\(\\frac{5}{6}+\\frac{3}{8}=\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{8}{14}"},
+        {"key": "B", "tex": "\\frac{29}{48}"},
+        {"key": "C", "tex": "\\frac{8}{24}"},
+        {"key": "D", "tex": "1\\frac{5}{24}", "correct": true}
+      ],
+      "why": "Use 24 as the common denominator: 5/6 = 20/24 and 3/8 = 9/24. 20/24 + 9/24 = 29/24 = 1 5/24."
+    },
+    "frac-times-whole": {
+      "stem": "Calculate \\(2\\frac{1}{3}\\times 4\\)",
+      "choices": [
+        {"key": "A", "tex": "9\\frac{1}{3}", "correct": true},
+        {"key": "B", "tex": "8\\frac{1}{3}"},
+        {"key": "C", "tex": "6\\frac{1}{3}"},
+        {"key": "D", "tex": "2\\frac{4}{12}"}
+      ],
+      "why": "2 × 4 = 8 and 1/3 × 4 = 4/3 = 1 1/3. So the answer is 8 + 1 1/3 = 9 1/3."
+    },
+    "fraction-of-amount": {
+      "stem": "\\(\\frac{2}{5}\\) of a number is \\(36\\). What is the number?",
+      "choices": [
+        {"key": "A", "tex": "14.4"},
+        {"key": "B", "tex": "18"},
+        {"key": "C", "tex": "90", "correct": true},
+        {"key": "D", "tex": "72"}
+      ],
+      "why": "36 is two fifths, so one fifth is 36 ÷ 2 = 18. The whole number is five fifths: 18 × 5 = 90."
+    },
+    "equivalent-fractions": {
+      "stem": "\\(\\frac{12}{A}=\\frac{18}{27}\\). What is the value of \\(A\\)?",
+      "choices": [
+        {"key": "A", "tex": "21"},
+        {"key": "B", "tex": "18", "correct": true},
+        {"key": "C", "tex": "27"},
+        {"key": "D", "tex": "8"}
+      ],
+      "why": "18/27 simplifies to 2/3. 12 = 2 × 6, so A = 3 × 6 = 18."
+    },
+    "inverse-proportion": {
+      "stem": "It takes \\(6\\) people \\(10\\) days to pick the fruit in an orchard. After \\(4\\) days, \\(2\\) people leave. How many more days do the others need to finish, working at the same rate?",
+      "choices": [
+        {"key": "A", "tex": "6\\text{ days}"},
+        {"key": "B", "tex": "13\\text{ days}"},
+        {"key": "C", "tex": "9\\text{ days}", "correct": true},
+        {"key": "D", "tex": "15\\text{ days}"}
+      ],
+      "why": "The whole job is 6 × 10 = 60 person-days. After 4 days, 24 are done and 36 are left. 4 people need 36 ÷ 4 = 9 more days."
+    },
+    "probability-words": {
+      "stem": "Which probability shows the most likely event?",
+      "choices": [
+        {"key": "A", "tex": "0.705"},
+        {"key": "B", "tex": "65\\%"},
+        {"key": "C", "tex": "0.7"},
+        {"key": "D", "tex": "\\frac{3}{4}", "correct": true}
+      ],
+      "why": "Write each as a decimal: 0.705, 65% = 0.65, 0.7 and 3/4 = 0.75. The largest is 0.75, so 3/4 shows the most likely event."
+    }
+  }
+}

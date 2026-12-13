@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "note": "Fallback keyword rules used before the ML model loads. For each item, rules are tried in order and the first match wins. A rule matches when at least one 'any' regex matches, every 'all' regex matches, and (if given) the chosen answer is in 'answer'. Regexes are applied case-insensitively to the lower-cased explanation.",
+  "rules": {
+    "neg-sub": [
+      {
+        "label": "Correct",
+        "any": [
+          "(subtract|minus|take away)(ing)? (a )?(negative|minus).*(same as|is|means|becomes|turns into|=) ?(adding|add|plus|a plus|positive)",
+          "-9 ?(\\+|plus|add) ?4",
+          "(move|go|count|jump)(s|ed|ing)? (up )?(4|four)( steps| places| spaces)? (to the right|right|up)",
+          "- ?\\(?- ?4\\)? ?(is|becomes|=|turns into|same as) ?(\\+ ?4|plus 4|adding 4)"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Tacking",
+        "any": [
+          "ignor(e|ed|ing) (the )?(signs?|negatives?|minus(es)?)",
+          "9 ?(-|minus|take away|subtract) ?4 ?(=|is|equals|makes)? ?5",
+          "9 ?(\\+|plus|add) ?4 ?(=|is|equals|makes)? ?13",
+          "(put|add|stick|keep|make|added|stuck|kept|made) (it |a |the )?(minus|negative|-)( sign)?( on| in front| back| at the front)",
+          "both (numbers )?(are|were) negative so (the answer|it)"
+        ],
+        "answer": ["A", "B"]
+      },
+      {
+        "label": "Positive",
+        "any": [
+          "two (minus(es)?|negatives?)( signs?)? (make|makes|is|=|equals?|give|gives|become) (a )?(plus|positive)",
+          "(negative|minus) (and|times|x) (a )?(negative|minus) (is|=|makes|gives) (a )?(plus|positive)",
+          "(answer|it) (is|must be|has to be|will be) positive",
+          "(cancel|cancels|cancelled) (each other )?out"
+        ],
+        "answer": ["C", "D"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "decimal-compare": [
+      {
+        "label": "Correct",
+        "any": [
+          "tenths?",
+          "first (digit|number) after the (decimal )?(point|dot)",
+          "(3|three) (is )?(bigger|greater|larger|more) than (0|zero)",
+          "4\\.30+\\b",
+          "(add|put|adding|putting) (on )?(the )?zeros?"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Shorter_is_bigger",
+        "any": [
+          "(short|shorter|shortest|fewest|fewer|less|least) (decimal )?(digits|numbers|places|decimals)",
+          "(more|longer|most) (decimal )?(digits|numbers|places|decimals).*(smaller|less|lower|tinier)",
+          "(only|just) (has )?(one|1) (digit|number|decimal)"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Ignores_zeroes",
+        "any": [
+          "ignor(e|ed|ing) (the )?(0|zero)",
+          "(0|zero)e?s? (don'?t|doesn'?t|do not|does not) (matter|count|mean anything)",
+          "4\\.58",
+          "\\b58 (is )?(bigger|greater|more|larger)"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Longer_is_bigger",
+        "any": [
+          "(more|most|longer|longest|lots of) (decimal )?(digits|numbers|places|decimals)",
+          "thousand",
+          "\\b7 (is )?(the )?(biggest|greatest|largest|bigger|greater)",
+          "\\blong(er|est)?\\b"
+        ],
+        "answer": ["D"]
+      },
+      {
+        "label": "Whole_numbers_larger",
+        "any": [
+          "whole number",
+          "(no|not a|without a?) ?(decimal|point|dot)",
+          "(decimals?|points?) (make|makes|are|is) (it |them |numbers? )?(smaller|less)",
+          "not a decimal"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "frac-add": [
+      {
+        "label": "Correct",
+        "all": ["12"],
+        "any": [
+          "3/12",
+          "8/12",
+          "3 ?(\\+|plus|and) ?8",
+          "(common|same|equal|lowest|like) (denominator|bottom)"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Incorrect_equivalent_fraction_addition",
+        "any": [
+          "12 ?(\\+|plus|and) ?12",
+          "\\b24\\b",
+          "add(ed|ing)? (the )?(denominators|bottoms)",
+          "(denominators|bottoms) (together|too|as well)"
+        ],
+        "answer": ["D"]
+      },
+      {
+        "label": "Denominator-only_change",
+        "any": [
+          "1 ?(\\+|plus|and) ?2.*12",
+          "(multipl(y|ied|ying)|times|timesed) (the )?(denominators|bottoms)",
+          "4 ?(x|\\*|×|times) ?3",
+          "(kept|keep|same) (the )?(numerators|tops)"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Adding_across",
+        "any": [
+          "add(ed|ing)? (the )?(top|numerator)s?.*(bottom|denominator)s?",
+          "(top|numerator)s? (and|&) (the )?(bottom|denominator)s?",
+          "4 ?(\\+|plus|and) ?3 ?(=|is|equals|makes)? ?7",
+          "1 ?(\\+|plus) ?2 ?(=|is|equals|makes)? ?3"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "frac-times-whole": [
+      {
+        "label": "Correct",
+        "any": [
+          "6/4",
+          "(six|6) quarters",
+          "3/4 ?(\\+|plus|and) ?3/4",
+          "(multiply|multiplied|multiplying|times|timesed) (only )?(the )?(top|numerator)",
+          "(top|numerator) (by|x|×|times) ?(2|two)"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Duplication",
+        "any": [
+          "(top|numerator)s? and (the )?(bottom|denominator)s?",
+          "(both|each) (numbers|parts|sides|of them)",
+          "3 ?(x|\\*|×|times) ?2.*4 ?(x|\\*|×|times) ?2",
+          "6/8"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Inversion",
+        "any": [
+          "(multipl\\w*|times\\w*) (only )?(the )?(bottom|denominator)",
+          "4 ?(x|\\*|×|times) ?2 ?(=|is|equals|makes)? ?8",
+          "(keep|kept|same) (the )?(top|numerator)",
+          "3/8"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Wrong_Operation",
+        "any": [
+          "add(ed|ing)? (the |a )?(2|two)",
+          "(\\+|plus) ?(2|two)",
+          "(put|write|wrote|place|placed)( the)? (2|two) (in front|before|next to)",
+          "(2|two) (and|\\+|plus) 3/4",
+          "2 3/4"
+        ],
+        "answer": ["D"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "fraction-of-amount": [
+      {
+        "label": "Correct",
+        "any": [
+          "16 ?(x|\\*|×|times) ?(3|three)",
+          "(3|three) ?(x|\\*|×|times|lots of) ?16",
+          "(divide|divided|split|/|÷).*(5|five).*(times|multipl|x ?3|\\* ?3|× ?3)",
+          "16 ?\\+ ?16 ?\\+ ?16"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Wrong_Fraction",
+        "any": [
+          "2/5",
+          "16 ?(x|\\*|×|times) ?(2|two)",
+          "(2|two) ?(x|\\*|×|times|lots of) ?16",
+          "\\b(blue|not red|other|rest|left( over)?)\\b"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Incomplete",
+        "any": [
+          "80 ?(/|÷|divided by) ?(5|five)",
+          "one fifth",
+          "1/5",
+          "(divide|divided|split|share|shared)\\w* .*(5|five)"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Irrelevant",
+        "any": [
+          "half|halv",
+          "80 ?(/|÷|divided by) ?(2|two)",
+          "(5|five) ?(x|\\*|×|times) ?(8|eight)",
+          "times ?table"
+        ],
+        "answer": ["D"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "equivalent-fractions": [
+      {
+        "label": "Correct",
+        "all": [
+          "2/3|simplif|(10|15) ?(/|÷|divided by) ?(5|five)|divide",
+          "8/12|(x|\\*|×|times|multipl\\w*) (by )?(4|four)|(4|four) ?(x|\\*|×|times)"
+        ],
+        "any": ["2/3", "8/12", "(4|four)"],
+        "answer": ["A"]
+      },
+      {
+        "label": "Additive",
+        "any": [
+          "15 ?(-|minus|take away|subtract) ?12",
+          "10 ?(-|minus|take away|subtract) ?(3|three)",
+          "(difference|subtract|take away|minus|took away)\\w* (of |by )?(3|three)",
+          "(3|three) (less|fewer|smaller|lower)"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "WNB",
+        "any": [
+          "same (number|numerator|top)",
+          "(equal|same) (fractions?|value)",
+          "(top|numerator) (stays|is|has to be|must be) (the same|10)",
+          "(copy|copied|keep|kept)"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Irrelevant",
+        "any": [
+          "times ?table",
+          "12 ?(/|÷|divided by) ?(3|three)",
+          "(4|four) ?(x|\\*|×|times) ?(3|three) ?(=|is|equals|makes)? ?12",
+          "(3|three) ?(x|\\*|×|times) ?(4|four) ?(=|is|equals|makes)? ?12"
+        ],
+        "answer": ["A", "D"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "inverse-proportion": [
+      {
+        "label": "Correct",
+        "any": [
+          "120 ?(/|÷|divided by) ?(3|three)",
+          "\\b(a )?third\\b|1/3",
+          "(3|three) times (as many|more) (people|workers|painters)",
+          "480",
+          "more people.*(less|fewer|shorter|faster|quicker)"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Multiplying_by_4",
+        "any": [
+          "120 ?(x|\\*|×|times) ?(3|three)",
+          "(3|three) ?(x|\\*|×|times) ?120",
+          "(more|extra) people.*(more|longer) (hours|time)",
+          "tripl"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Base_rate",
+        "any": [
+          "120 ?(/|÷|divided by) ?(4|four)",
+          "(each|per|one) person",
+          "(4|four) ?(x|\\*|×|times) ?30"
+        ],
+        "answer": ["C"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ],
+    "probability-words": [
+      {
+        "label": "Correct",
+        "any": [
+          "(close|near|nearly|almost) (to )?(1|one)",
+          "(not|isn'?t|is not|less than|below|under) (equal to )?(exactly )?(1|one|certain)",
+          "(between|from) (0|zero) (and|to) (1|one)",
+          "(above|more than|greater than|over|bigger than) (0\\.5|half|50)",
+          "85 ?%"
+        ],
+        "answer": ["A"]
+      },
+      {
+        "label": "Certainty",
+        "any": [
+          "round(s|ed|ing)? (it )?(up )?(to )?(1|one)",
+          "(close|near|nearly|almost) (to )?(1|one|100)",
+          "(so|very|really) high",
+          "definitely|basically|for sure|100 ?%"
+        ],
+        "answer": ["B"]
+      },
+      {
+        "label": "Scale",
+        "any": [
+          "out of (10|100|ten|a hundred)",
+          "(less|smaller|lower) than (1|one)\\b",
+          "(small|tiny|low) (number|decimal|probability|chance)",
+          "(under|below) (1|one)\\b"
+        ],
+        "answer": ["C", "D"]
+      },
+      {
+        "label": "Neither",
+        "any": ["\\bguess", "\\bidk\\b", "i (just )?know", "because it is", "i don'?t know", "no idea", "^\\W*(it'?s )?(just )?(obvious|easy)\\W*$"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "source": "MAP - Charting Student Math Misunderstandings, train.csv",
+  "rows": 36696,
+  "questions": 15,
+  "category_counts": {
+    "True_Correct": 14802,
+    "False_Misconception": 9457,
+    "False_Neither": 6542,
+    "True_Neither": 5265,
+    "True_Misconception": 403,
+    "False_Correct": 227
+  },
+  "correct_answer_rows": 20470,
+  "correct_answer_with_correct_reasoning_share": 0.7231,
+  "correct_answer_without_correct_reasoning_share": 0.2769,
+  "wrong_answer_rows": 16226,
+  "wrong_answer_named_misconception_share": 0.5828,
+  "neg_subtraction_correct_by_tacking": 162,
+  "app_template_rows": 19464,
+  "per_question_correct_vs_understanding": {
+    "31772": {
+      "rows": 4857,
+      "accuracy_rate": 0.4834,
+      "understanding_rate": 0.3539
+    },
+    "31774": {
+      "rows": 3115,
+      "accuracy_rate": 0.6157,
+      "understanding_rate": 0.451
+    },
+    "31777": {
+      "rows": 2809,
+      "accuracy_rate": 0.6401,
+      "understanding_rate": 0.5796
+    },
+    "31778": {
+      "rows": 3640,
+      "accuracy_rate": 0.4838,
+      "understanding_rate": 0.3132
+    },
+    "32829": {
+      "rows": 2156,
+      "accuracy_rate": 0.7959,
+      "understanding_rate": 0.7328
+    },
+    "32833": {
+      "rows": 3105,
+      "accuracy_rate": 0.5156,
+      "understanding_rate": 0.3977
+    },
+    "32835": {
+      "rows": 2332,
+      "accuracy_rate": 0.7178,
+      "understanding_rate": 0.4091
+    },
+    "33471": {
+      "rows": 1542,
+      "accuracy_rate": 0.5668,
+      "understanding_rate": 0.4546
+    },
+    "33472": {
+      "rows": 2800,
+      "accuracy_rate": 0.5896,
+      "understanding_rate": 0.3621
+    },
+    "33474": {
+      "rows": 1766,
+      "accuracy_rate": 0.3567,
+      "understanding_rate": 0.1829
+    },
+    "76870": {
+      "rows": 1186,
+      "accuracy_rate": 0.4283,
+      "understanding_rate": 0.3086
+    },
+    "89443": {
+      "rows": 3054,
+      "accuracy_rate": 0.4565,
+      "understanding_rate": 0.2099
+    },
+    "91695": {
+      "rows": 2610,
+      "accuracy_rate": 0.5927,
+      "understanding_rate": 0.4728
+    },
+    "104665": {
+      "rows": 673,
+      "accuracy_rate": 0.7385,
+      "understanding_rate": 0.6464
+    },
+    "109465": {
+      "rows": 1051,
+      "accuracy_rate": 0.5262,
+      "understanding_rate": 0.4063
+    }
+  }
+}

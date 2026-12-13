@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "note": "Question wording, numbers and answer options are written for RightReason. Each item mirrors the mathematical structure of one public MAP diagnostic question (template = MAP QuestionId) so that classifier labels match the MAP misconception taxonomy. evalStem/evalChoices give the MAP-structure numbers used only to generate synthetic training text and to evaluate against MAP.",
+  "neither": "The explanation does not show the student's reasoning: it restates the answer, says they guessed or 'just know', is vague or off-topic, or describes a method too incompletely to judge whether it is right or wrong.",
+  "items": [
+    {
+      "id": "neg-sub",
+      "template": 89443,
+      "topic": "Negative numbers",
+      "stem": "What is \\((-9) - (-4)\\)?",
+      "choices": [
+        {"key": "A", "tex": "-5", "correct": true},
+        {"key": "B", "tex": "-13", "misconception": "Tacking"},
+        {"key": "C", "tex": "5", "misconception": "Positive"},
+        {"key": "D", "tex": "13", "misconception": "Positive"}
+      ],
+      "evalStem": "\\((-8)-(-5)\\)",
+      "evalChoices": ["-3 (correct)", "-13", "3", "13"],
+      "correctReasoning": "Subtracting a negative number is the same as adding the positive number, so (-9) - (-4) = -9 + 4 = -5. On a number line you start at -9 and move 4 to the right.",
+      "misconceptions": {
+        "Positive": {
+          "name": "Two negatives make a positive",
+          "description": "Applies 'two negatives make a positive' to the whole calculation and concludes the answer must be positive, e.g. turns it into 9 - 4 = 5 or 9 + 4 = 13.",
+          "canGiveCorrect": false
+        },
+        "Tacking": {
+          "name": "Tacking on the sign",
+          "description": "Ignores the signs, works only with the sizes of the numbers (9 - 4 = 5 or 9 + 4 = 13), then sticks a minus sign on the result because the numbers in the question were negative. This can land on the correct answer by luck.",
+          "canGiveCorrect": true
+        }
+      }
+    },
+    {
+      "id": "decimal-compare",
+      "template": 32835,
+      "topic": "Comparing decimals",
+      "stem": "Which number is the greatest?",
+      "choices": [
+        {"key": "A", "tex": "4.3", "correct": true},
+        {"key": "B", "tex": "4", "misconception": "Whole_numbers_larger"},
+        {"key": "C", "tex": "4.058", "misconception": "Ignores_zeroes"},
+        {"key": "D", "tex": "4.0007", "misconception": "Longer_is_bigger"}
+      ],
+      "evalStem": "Which number is the greatest? 6.2, 6, 6.079, 6.0001",
+      "evalChoices": ["6.2 (correct)", "6", "6.079", "6.0001"],
+      "correctReasoning": "All the numbers have 4 ones, so compare the tenths digit: 4.3 has 3 tenths and the others have 0 tenths, so 4.3 is greatest.",
+      "misconceptions": {
+        "Whole_numbers_larger": {
+          "name": "Whole numbers are bigger than decimals",
+          "description": "Thinks a number without a decimal point is bigger than numbers with decimals, or that anything after the decimal point makes a number smaller.",
+          "canGiveCorrect": false
+        },
+        "Longer_is_bigger": {
+          "name": "Longer decimals are bigger",
+          "description": "Thinks the decimal with more digits after the point is the biggest, or reads 4.0007 as having 'thousands' or a large number of digits.",
+          "canGiveCorrect": false
+        },
+        "Shorter_is_bigger": {
+          "name": "Shorter decimals are bigger",
+          "description": "Thinks the decimal with fewer digits after the point is bigger, because more decimal places makes a number smaller. This rule happens to pick the correct answer here.",
+          "canGiveCorrect": true
+        },
+        "Ignores_zeroes": {
+          "name": "Ignoring zeros after the point",
+          "description": "Ignores zeros straight after the decimal point, e.g. reads 4.058 as 4.58 and so thinks it is the biggest.",
+          "canGiveCorrect": false
+        }
+      }
+    },
+    {
+      "id": "frac-add",
+      "template": 33472,
+      "topic": "Adding fractions",
+      "stem": "\\(\\frac{1}{4}+\\frac{2}{3}=\\)",
+      "choices": [
+        {"key": "A", "tex": "\\frac{11}{12}", "correct": true},
+        {"key": "B", "tex": "\\frac{3}{7}", "misconception": "Adding_across"},
+        {"key": "C", "tex": "\\frac{3}{12}", "misconception": "Denominator-only_change"},
+        {"key": "D", "tex": "\\frac{11}{24}", "misconception": "Incorrect_equivalent_fraction_addition"}
+      ],
+      "evalStem": "\\(\\frac{1}{3}+\\frac{2}{5}=\\)",
+      "evalChoices": ["11/15 (correct)", "3/8", "3/15", "11/30"],
+      "correctReasoning": "Rewrite both fractions with a common denominator of 12: 1/4 = 3/12 and 2/3 = 8/12, then add the numerators: 3/12 + 8/12 = 11/12.",
+      "misconceptions": {
+        "Adding_across": {
+          "name": "Adding tops and bottoms",
+          "description": "Adds the numerators together and adds the denominators together (1+2 over 4+3).",
+          "canGiveCorrect": false
+        },
+        "Denominator-only_change": {
+          "name": "Changing only the denominator",
+          "description": "Finds a common denominator (or multiplies the denominators) but does not change the numerators, so just adds the original numerators over the new denominator.",
+          "canGiveCorrect": false
+        },
+        "Incorrect_equivalent_fraction_addition": {
+          "name": "Adding the converted denominators",
+          "description": "Converts both fractions to equivalent fractions correctly but then adds the denominators as well as the numerators.",
+          "canGiveCorrect": false
+        }
+      }
+    },
+    {
+      "id": "frac-times-whole",
+      "template": 32833,
+      "topic": "Multiplying a fraction by a whole number",
+      "stem": "Calculate \\(\\frac{3}{4}\\times 2\\)",
+      "choices": [
+        {"key": "A", "tex": "1\\frac{1}{2}", "correct": true},
+        {"key": "B", "tex": "\\frac{6}{8}", "misconception": "Duplication"},
+        {"key": "C", "tex": "\\frac{3}{8}", "misconception": "Inversion"},
+        {"key": "D", "tex": "2\\frac{3}{4}", "misconception": "Wrong_Operation"}
+      ],
+      "evalStem": "Calculate \\(\\frac{2}{3}\\times 5\\)",
+      "evalChoices": ["3 1/3 (correct)", "10/15", "2/15", "5 2/3"],
+      "correctReasoning": "Multiply the numerator by the whole number: 3/4 x 2 = 6/4 = 1 2/4 = 1 1/2. Two lots of three quarters is six quarters.",
+      "misconceptions": {
+        "Duplication": {
+          "name": "Multiplying top and bottom",
+          "description": "Multiplies both the numerator and the denominator by the whole number, which only makes an equivalent fraction.",
+          "canGiveCorrect": false
+        },
+        "Inversion": {
+          "name": "Multiplying the denominator",
+          "description": "Keeps the numerator and multiplies the denominator by the whole number, which actually divides the fraction.",
+          "canGiveCorrect": false
+        },
+        "Wrong_Operation": {
+          "name": "Adding instead of multiplying",
+          "description": "Adds the whole number to the fraction or just writes the whole number in front of the fraction.",
+          "canGiveCorrect": false
+        }
+      }
+    },
+    {
+      "id": "fraction-of-amount",
+      "template": 31777,
+      "topic": "Fraction of an amount",
+      "stem": "A jar holds \\(80\\) beads. \\(\\frac{3}{5}\\) of the beads are red. How many beads are red?",
+      "choices": [
+        {"key": "A", "tex": "48", "correct": true},
+        {"key": "B", "tex": "32", "misconception": "Wrong_Fraction"},
+        {"key": "C", "tex": "16", "misconception": "Incomplete"},
+        {"key": "D", "tex": "40", "misconception": "Irrelevant"}
+      ],
+      "evalStem": "A box contains 120 counters. The counters are red or blue. 3/5 of the counters are red. How many red counters are there?",
+      "evalChoices": ["72 (correct)", "48", "24", "60"],
+      "correctReasoning": "Find one fifth by dividing by 5 (80 / 5 = 16), then multiply by 3 for three fifths: 16 x 3 = 48.",
+      "misconceptions": {
+        "Wrong_Fraction": {
+          "name": "Finding the other part",
+          "description": "Works out the wrong fraction, usually the remaining part (2/5 instead of 3/5), e.g. finds the blue beads instead of the red ones.",
+          "canGiveCorrect": false
+        },
+        "Incomplete": {
+          "name": "Stopping at one part",
+          "description": "Divides the amount by the denominator to find one fifth and stops there, forgetting to multiply by the numerator.",
+          "canGiveCorrect": false
+        },
+        "Irrelevant": {
+          "name": "Unrelated method",
+          "description": "Uses a method unrelated to fractions of amounts, such as halving, a times-table fact or picking a number that 'fits' the denominator.",
+          "canGiveCorrect": false
+        }
+      }
+    },
+    {
+      "id": "equivalent-fractions",
+      "template": 31778,
+      "topic": "Equivalent fractions",
+      "stem": "\\(\\frac{A}{12}=\\frac{10}{15}\\). What is the value of \\(A\\)?",
+      "choices": [
+        {"key": "A", "tex": "8", "correct": true},
+        {"key": "B", "tex": "7", "misconception": "Additive"},
+        {"key": "C", "tex": "10", "misconception": "WNB"},
+        {"key": "D", "tex": "4", "misconception": "Irrelevant"}
+      ],
+      "evalStem": "\\(\\frac{A}{10}=\\frac{9}{15}\\) What is the value of \\(A\\)?",
+      "evalChoices": ["6 (correct)", "4", "9", "3"],
+      "correctReasoning": "Simplify 10/15 to 2/3, then scale to twelfths: 2/3 = 8/12, so A = 8. The relationship between numerator and denominator is multiplicative.",
+      "misconceptions": {
+        "Additive": {
+          "name": "Adding instead of scaling",
+          "description": "Uses the difference between the denominators (15 - 12 = 3) and subtracts the same amount from the numerator (10 - 3 = 7), treating equivalent fractions as additive instead of multiplicative.",
+          "canGiveCorrect": false
+        },
+        "WNB": {
+          "name": "Copying the numerator",
+          "description": "Thinks A must be the same as the other numerator because the fractions are equal.",
+          "canGiveCorrect": false
+        },
+        "Irrelevant": {
+          "name": "Unrelated reasoning",
+          "description": "Uses reasoning that does not connect the two fractions, e.g. times-table facts or simplifying one fraction without linking it to the other. Sometimes reaches the right number by coincidence.",
+          "canGiveCorrect": true
+        }
+      }
+    },
+    {
+      "id": "inverse-proportion",
+      "template": 104665,
+      "topic": "Inverse proportion",
+      "stem": "It takes \\(4\\) people a total of \\(120\\) hours to paint a building. How long would it take \\(12\\) people, working at the same rate?",
+      "choices": [
+        {"key": "A", "tex": "40\\text{ hours}", "correct": true},
+        {"key": "B", "tex": "360\\text{ hours}", "misconception": "Multiplying_by_4"},
+        {"key": "C", "tex": "30\\text{ hours}", "misconception": "Base_rate"},
+        {"key": "D", "tex": "120\\text{ hours}"}
+      ],
+      "evalStem": "It takes 3 people a total of 192 hours to build a wall. How long would it take if 12 people built the same wall?",
+      "evalChoices": ["48 hours (correct)", "768 hours", "64 hours", "192 hours"],
+      "correctReasoning": "Three times as many people share the work, so it takes a third of the time: 120 / 3 = 40 hours. More people means fewer hours.",
+      "misconceptions": {
+        "Multiplying_by_4": {
+          "name": "Treating it as direct proportion",
+          "description": "Thinks more people means more hours, so multiplies the time by the scale factor (12 / 4 = 3, 120 x 3 = 360).",
+          "canGiveCorrect": false
+        },
+        "Base_rate": {
+          "name": "Stopping at the per-person time",
+          "description": "Divides the hours by the number of people to find a time per person (120 / 4 = 30) and gives that as the answer.",
+          "canGiveCorrect": false
+        }
+      }
+    },
+    {
+      "id": "probability-words",
+      "template": 109465,
+      "topic": "Probability scale",
+      "stem": "The probability that it will rain tomorrow is \\(0.85\\). Which word best describes how likely it is to rain?",
+      "choices": [
+        {"key": "A", "tex": "\\text{Likely}", "correct": true},
+        {"key": "B", "tex": "\\text{Certain}", "misconception": "Certainty"},
+        {"key": "C", "tex": "\\text{Unlikely}", "misconception": "Scale"},
+        {"key": "D", "tex": "\\text{Impossible}", "misconception": "Scale"}
+      ],
+      "evalStem": "The probability of an event occurring is 0.9. Which of the following most accurately describes the likelihood of the event occurring?",
+      "evalChoices": ["Likely (correct)", "Certain", "Unlikely", "Impossible"],
+      "correctReasoning": "Probabilities go from 0 (impossible) to 1 (certain). 0.85 is close to 1 but not equal to 1, so rain is likely but not certain.",
+      "misconceptions": {
+        "Scale": {
+          "name": "Misreading the probability scale",
+          "description": "Thinks 0.85 is a small number (for example compares it with a 0 to 10 or 0 to 100 scale, or thinks anything less than 1 is low), so says unlikely.",
+          "canGiveCorrect": false
+        },
+        "Certainty": {
+          "name": "Close to 1 means certain",
+          "description": "Thinks a probability close to 1 rounds up to certain.",
+          "canGiveCorrect": false
+        }
+      }
+    }
+  ]
+}
