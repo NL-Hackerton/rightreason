@@ -109,5 +109,19 @@ def masked_proba(proba: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return np.where(s > 0, p / np.maximum(s, 1e-12), fallback)
 
 
+def quantize_int8(coef: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Per-class symmetric int8 quantisation used for the browser model: returns (int8 weights, scales)."""
+    coef = coef.astype(np.float32)
+    scale = np.abs(coef).max(axis=1, keepdims=True) / 127.0
+    q = np.clip(np.round(coef / scale), -127, 127).astype(np.int8)
+    return q, scale
+
+
+def use_int8_weights(clf) -> None:
+    """Replace a fitted LogisticRegression's coefficients with their int8-quantised values (as shipped)."""
+    q, scale = quantize_int8(clf.coef_)
+    clf.coef_ = (q.astype(np.float32) * scale).astype(np.float64)
+
+
 def class_templates_of(df: pd.DataFrame) -> dict[str, set[int]]:
     return {lab: set(g["template"].unique().tolist()) for lab, g in df.groupby("label")}

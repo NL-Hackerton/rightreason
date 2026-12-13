@@ -31,7 +31,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.neighbors import radius_neighbors_graph
 
 from features import (Featurizer, allowed_mask, app_templates, class_templates_of, load_map,
-                      load_synthetic, masked_proba, ROOT)
+                      load_synthetic, masked_proba, use_int8_weights, ROOT)
 
 SEED = 0
 FLAWED = ("True_Misconception", "True_Neither")
@@ -51,12 +51,13 @@ def predict(feat: Featurizer, clf, test: pd.DataFrame, ctemps: dict) -> np.ndarr
 
 
 def map_at_3(y: np.ndarray, proba: np.ndarray, classes: np.ndarray) -> float:
+    """MAP@3 over the joint label; ranks with zero probability (e.g. one-hot baselines) never score."""
     top3 = np.argsort(-proba, axis=1)[:, :3]
     idx = {c: i for i, c in enumerate(classes)}
     s = 0.0
-    for t, row in zip(y, top3):
+    for t, row, pr in zip(y, top3, proba):
         hit = np.where(row == idx.get(t, -1))[0]
-        if len(hit):
+        if len(hit) and pr[row[hit[0]]] > 0:
             s += 1.0 / (hit[0] + 1)
     return s / len(y)
 
@@ -77,7 +78,7 @@ def metrics(y: np.ndarray, proba: np.ndarray, classes: np.ndarray) -> dict:
         p, r, f, _ = precision_recall_fscore_support(ct.isin(cats), cp.isin(cats), average="binary", zero_division=0)
         out[f"{name}_precision"], out[f"{name}_recall"], out[f"{name}_f1"] = p, r, f
         out[f"{name}_support"] = int(ct.isin(cats).sum())
-    # misconception naming accuracy among rows whose true label is a misconception and predicted as one
+    # exact misconception label accuracy among rows whose true category is a misconception
     mis = ct.str.endswith("Misconception").values
     out["misconception_name_accuracy"] = float((pred[mis] == y[mis]).mean()) if mis.any() else None
     return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in out.items()}
@@ -113,22 +114,28 @@ def _norm_answer(s: str) -> str:
     return re.sub(r"\s+", "", s).lower()
 
 
-def rules_baseline(test: pd.DataFrame, classes: np.ndarray) -> np.ndarray:
-    """Keyword rules from app/src/content/rules.json (the app's pre-model fallback), applied as in
-    app/src/ml/rules.ts. MAP answers are mapped to option keys through each item's evalChoices."""
+def rules_baseline(test: pd.DataFrame, classes: np.ndarray, number_free: bool = False) -> np.ndarray:
+    """Keyword rules from app/src/content/rules.json, applied exactly as app/src/ml/rules.ts applyRules().
+    Unmatched rows get the Neither label. With number_free, patterns that mention digits are ignored and
+    rules whose required (`all`) patterns mention digits are skipped. MAP answers are mapped to option
+    keys through each item's evalChoices."""
     rules = json.loads((ROOT / "app" / "src" / "content" / "rules.json").read_text())["rules"]
     items = json.loads((ROOT / "app" / "src" / "content" / "items.json").read_text())["items"]
     by_t = {it["template"]: it for it in items}
     keymap = {it["template"]: {_norm_answer(v): it["choices"][i]["key"] for i, v in enumerate(it["evalChoices"])} for it in items}
     idx = {c: i for i, c in enumerate(classes)}
     proba = np.zeros((len(test), len(classes)))
+    has_digit = re.compile(r"\d")
     for r, (t, c, text, ans) in enumerate(zip(test["template"], test["is_correct"], test["text"].str.lower(), test["MC_Answer"])):
         key = keymap.get(t, {}).get(_norm_answer(ans))
         label = "Neither"
         for rule in rules.get(by_t[t]["id"], []) if t in by_t else []:
             if rule.get("answer") and key not in rule["answer"]:
                 continue
-            anyp, allp = rule.get("any", []), rule.get("all", [])
+            allp = rule.get("all", [])
+            if number_free and any(has_digit.search(p) for p in allp):
+                continue
+            anyp = [p for p in rule.get("any", []) if not (number_free and has_digit.search(p))]
             if not anyp and not allp:
                 continue
             if anyp and not any(re.search(p, text, re.I) for p in anyp):
@@ -176,56 +183,63 @@ def main() -> None:
         ctemps = class_templates_of(syn)
         feat = Featurizer(apps)
         clf = fit(feat, syn, args.C)
+        use_int8_weights(clf)  # evaluate exactly the int8 weights shipped to the browser
         proba = predict(feat, clf, mp8, ctemps)
         y = mp8["label"].values
+        res["protocol"]["shipped_weights"] = "int8 per-class symmetric quantisation (as exported by train_app_head.py)"
+
+        # Shipped decision logic, mirroring app/src/ml/engine.ts diagnose():
+        #  1. right answer + a number-free keyword phrasing of a faulty rule -> that rule;
+        #  2. model label; a model-only faulty-rule verdict on a right answer needs >= 0.8 probability mass on
+        #     faulty-rule labels, otherwise it is downgraded to "no clear reasoning";
+        #  3. if the model's top probability < 0.5: any keyword rule (Correct or a faulty rule) if one matches,
+        #     otherwise the student is asked to explain more (not covered; after a skip the model's label is used).
+        rp_nf = rules_baseline(mp8, clf.classes_, number_free=True)
+        rp = rules_baseline(mp8, clf.classes_)
+        nf_lab = clf.classes_[rp_nf.argmax(1)]
+        rule_lab = clf.classes_[rp.argmax(1)]
+        nf_mis = pd.Series(nf_lab).str.contains("Misconception").values
+        rule_mis = pd.Series(rule_lab).str.contains("Misconception").values
+        rule_ok = pd.Series(rule_lab).str.endswith("Correct:NA").values
+        conf = proba.max(1)
+        model_lab = clf.classes_[proba.argmax(1)].astype(object)
+        tm_cols = [j for j, c in enumerate(clf.classes_) if c.startswith("True_Misconception")]
+        tm_mass = proba[:, tm_cols].sum(1)
+        is_true = mp8["is_correct"].values == 1
+        downgrade = is_true & pd.Series(model_lab).str.startswith("True_Misconception").values & (tm_mass < 0.8)
+        model_lab[downgrade] = "True_Neither:NA"
+        final = model_lab.copy()
+        covered = np.ones(len(final), dtype=bool)
+        first = is_true & nf_mis
+        final[first] = nf_lab[first]
+        low = ~first & (conf < 0.5)
+        fallback = low & (rule_ok | rule_mis)
+        final[fallback] = rule_lab[fallback]
+        covered[low & ~fallback] = False
+        onehot = (final[:, None] == clf.classes_[None, :]).astype(float)
+
         if "E1" in run:
-            e1 = {"split": "train: synthetic only; test: all MAP rows of the 8 app templates", **metrics(y, proba, clf.classes_)}
+            e1 = {"split": "train: synthetic only; test: all MAP rows of the 8 app templates; int8 weights", **metrics(y, proba, clf.classes_)}
             e1["per_template"] = {int(t): metrics(y[idx], proba[idx], clf.classes_)
                                   for t, idx in mp8.groupby("template").indices.items()}
             res["E1"] = e1
             print("E1", {k: v for k, v in e1.items() if k != "per_template"}, flush=True)
-            # Shipped decision logic, mirroring app/src/ml/engine.ts:
-            #  1. right answer + keyword rule naming a faulty rule -> that rule;
-            #  2. model label; a model-only faulty-rule verdict on a right answer needs >= 0.8 probability mass on
-            #     faulty-rule labels, otherwise it is downgraded to "no clear reasoning";
-            #  3. if the model's top probability < 0.5: keyword rule (Correct or a faulty rule) if any, otherwise
-            #     the student is asked to explain more (not covered; after a skip the model's label is used).
-            if (ROOT / "app" / "src" / "content" / "rules.json").exists():
-                rp = rules_baseline(mp8, clf.classes_)
-                rule_lab = clf.classes_[rp.argmax(1)]
-                rule_hit = rp.max(1) > 0
-                rule_mis = rule_hit & pd.Series(rule_lab).str.contains("Misconception").values
-                rule_ok = rule_hit & pd.Series(rule_lab).str.endswith("Correct:NA").values
-                conf = proba.max(1)
-                model_lab = clf.classes_[proba.argmax(1)].astype(object)
-                tm_cols = [j for j, c in enumerate(clf.classes_) if c.startswith("True_Misconception")]
-                tm_mass = proba[:, tm_cols].sum(1)
-                is_true = mp8["is_correct"].values == 1
-                downgrade = is_true & pd.Series(model_lab).str.startswith("True_Misconception").values & (tm_mass < 0.8)
-                model_lab[downgrade] = "True_Neither:NA"
-                final = model_lab.copy()
-                covered = np.ones(len(final), dtype=bool)
-                first = is_true & rule_mis
-                final[first] = rule_lab[first]
-                low = ~first & (conf < 0.5)
-                fallback = low & (rule_ok | rule_mis)
-                final[fallback] = rule_lab[fallback]
-                covered[low & ~fallback] = False
-                onehot = (final[:, None] == clf.classes_[None, :]).astype(float)
-                lucky_flag = pd.Series(final).str.startswith("True_Misconception").values
-                true_cat = pd.Series(y).str.split(":").str[0].values
-                res["E1_shipped"] = {
-                    "rule": "keyword rule first for right answers; model with >=0.8 mass needed for 'right answer, faulty rule'; below 0.5 a rule or a follow-up question",
-                    "coverage_without_follow_up": round(float(covered.mean()), 4),
-                    "decided_by_rules_share": round(float((first | fallback).mean()), 4),
-                    "covered": metrics(y[covered], onehot[covered], clf.classes_),
-                    "after_skip": metrics(y, onehot, clf.classes_),
-                    "lucky_verdicts": int(lucky_flag.sum()),
-                    "lucky_verdicts_true_label_share": {k: round(float(v), 4) for k, v in
-                                                        pd.Series(true_cat[lucky_flag]).value_counts(normalize=True).items()},
-                }
-                print("E1_shipped", {k: v for k, v in res["E1_shipped"].items() if k not in ("covered", "after_skip")},
-                      res["E1_shipped"]["covered"]["category_accuracy"], flush=True)
+            lucky_flag = pd.Series(final).str.startswith("True_Misconception").values
+            true_cat = pd.Series(y).str.split(":").str[0].values
+            res["E1_shipped"] = {
+                "rule": "number-free keyword rule first for right answers; model with >=0.8 mass needed for 'right answer, faulty rule'; below 0.5 a keyword rule or a follow-up question",
+                "coverage_without_follow_up": round(float(covered.mean()), 4),
+                "decided_by_rules_share": round(float((first | fallback).mean()), 4),
+                "lucky_by_rules": int((first).sum()),
+                "lucky_by_rules_true_misconception_share": round(float((true_cat[first] == "True_Misconception").mean()), 4) if first.any() else None,
+                "covered": metrics(y[covered], onehot[covered], clf.classes_),
+                "after_skip": metrics(y, onehot, clf.classes_),
+                "lucky_verdicts": int(lucky_flag.sum()),
+                "lucky_verdicts_true_label_share": {k: round(float(v), 4) for k, v in
+                                                    pd.Series(true_cat[lucky_flag]).value_counts(normalize=True).items()},
+            }
+            print("E1_shipped", {k: v for k, v in res["E1_shipped"].items() if k not in ("covered", "after_skip")},
+                  res["E1_shipped"]["covered"]["category_accuracy"], flush=True)
         if "E3" in run:
             e3 = {"majority_from_synthetic": metrics(y, majority_baseline(syn, mp8, clf.classes_), clf.classes_)}
             if (ROOT / "app" / "src" / "content" / "rules.json").exists():
@@ -266,28 +280,34 @@ def main() -> None:
             res["E5"] = rows
             print("E5", rows, flush=True)
         if "E6" in run:
+            # Class-level estimate as shown in the class view: shipped decision labels (after a skip the model's
+            # label is used); the model-only argmax estimate is reported alongside.
             rng = np.random.default_rng(SEED)
-            pred = clf.classes_[proba.argmax(1)]
+            model_pred = clf.classes_[proba.argmax(1)]
             e6 = {}
-            errs_all = []
+            errs_all, errs_model_all = [], []
             for t, idx in mp8.groupby("template").indices.items():
                 true_u = (y[idx] == "True_Correct:NA").astype(float)
-                pred_u = (pred[idx] == "True_Correct:NA").astype(float)
+                pred_u = (final[idx] == "True_Correct:NA").astype(float)
+                model_u = (model_pred[idx] == "True_Correct:NA").astype(float)
                 acc = mp8["is_correct"].values[idx].astype(float)
-                errs, gaps = [], []
+                errs, errs_m, gaps = [], [], []
                 for _ in range(1000):
                     s = rng.choice(len(idx), size=30, replace=False)
                     errs.append(abs(pred_u[s].mean() - true_u[s].mean()))
+                    errs_m.append(abs(model_u[s].mean() - true_u[s].mean()))
                     gaps.append(acc[s].mean() - true_u[s].mean())
                 errs_all += errs
+                errs_model_all += errs_m
                 e6[int(t)] = {"mae_understanding_rate": round(float(np.mean(errs)), 4),
                               "p90_abs_error": round(float(np.percentile(errs, 90)), 4),
                               "mean_accuracy_rate": round(float(acc.mean()), 4),
                               "mean_true_understanding_rate": round(float(true_u.mean()), 4),
                               "mean_gap_accuracy_minus_understanding": round(float(np.mean(gaps)), 4)}
-            res["E6"] = {"class_size": 30, "draws_per_template": 1000,
-                         "overall_mae": round(float(np.mean(errs_all)), 4), "per_template": e6}
-            print("E6", res["E6"]["overall_mae"], flush=True)
+            res["E6"] = {"class_size": 30, "draws_per_template": 1000, "labels": "shipped decision logic",
+                         "overall_mae": round(float(np.mean(errs_all)), 4),
+                         "overall_mae_model_only": round(float(np.mean(errs_model_all)), 4), "per_template": e6}
+            print("E6", res["E6"]["overall_mae"], res["E6"]["overall_mae_model_only"], flush=True)
 
     if "E2" in run:
         groups = near_dup_groups(mp)

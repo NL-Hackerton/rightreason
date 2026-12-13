@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Choice } from "../content/types";
 import { Tex } from "./Tex";
 
@@ -37,5 +38,26 @@ export function ChoiceList({ name, choices, value, onChange, disabled, reveal }:
         );
       })}
     </div>
+  );
+}
+
+/** Choices plus an explicit submit button, so moving through options with the arrow keys never submits. */
+export function AnswerChoices({ name, choices, answered, onSubmit, submitLabel = "Check answer" }: {
+  name: string;
+  choices: Choice[];
+  answered: string | null;
+  onSubmit: (key: string) => void;
+  submitLabel?: string;
+}) {
+  const [selected, setSelected] = useState<string | null>(answered);
+  return (
+    <>
+      <ChoiceList name={name} choices={choices} value={answered ?? selected} onChange={setSelected} disabled={answered !== null} reveal={answered !== null} />
+      {answered === null && (
+        <button className="btn primary" disabled={!selected} onClick={() => selected && onSubmit(selected)}>
+          {submitLabel}
+        </button>
+      )}
+    </>
   );
 }

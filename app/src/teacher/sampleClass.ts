@@ -16,6 +16,7 @@ export const SAMPLE_NAMES = Array.from({ length: 30 }, (_, i) => `Student ${Stri
 
 export function sampleClass(): (Attempt & { student: string })[] {
   const r = rng(2026);
+  const repairRng = rng(7);
   const out: (Attempt & { student: string })[] = [];
   const t0 = Date.UTC(2026, 11, 14, 9, 0);
   ITEMS.forEach((item, qi) => {
@@ -47,6 +48,7 @@ export function sampleClass(): (Attempt & { student: string })[] {
       out.push({
         student, itemId: item.id, answerKey, isCorrect: correct, confidence, explanation: "", verdict,
         misconception: reason === "misconception" ? mis : null, source: "model", probeCorrect: null, checkCorrect: null,
+        repaired: reason === "misconception" ? repairRng() < 0.6 : null,
         at: t0 + (qi * 30 + si) * 1000,
       });
     });

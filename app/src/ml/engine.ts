@@ -1,5 +1,6 @@
 // Main-thread facade: keyword rules answer immediately; the embedding model and classifier load in the
-// background (Web Worker) and take over once ready.
+// background (Web Worker) and take over once ready. The decision logic is mirrored in eval/evaluate.py
+// (E1_shipped) so the reported numbers describe exactly what this function does.
 import itemsData from "../content/items.json";
 import rulesData from "../content/rules.json";
 import type { Item, KeywordRule } from "../content/types";
@@ -25,6 +26,12 @@ type WorkerMsg =
 
 type Listener = (s: ModelStatus) => void;
 
+export interface DiagnoseOptions {
+  /** Check number-free keyword phrasings of faulty rules before the model (default true). Off when a student
+   *  re-explains after a counterexample, because a good re-explanation often names the old rule to reject it. */
+  rulesFirst?: boolean;
+}
+
 class Engine {
   status: ModelStatus = { state: "loading", loaded: 0, total: 0 };
   private worker: Worker | null = null;
@@ -47,9 +54,9 @@ class Engine {
       .catch((e) => this.fail(String(e)));
     try {
       this.worker = new Worker(new URL("./embedder.worker.ts", import.meta.url), { type: "module" });
-      this.worker.onmessage = (ev) => this.onMessage(ev.data);
+      this.worker.onmessage = (ev: MessageEvent<WorkerMsg>) => this.onMessage(ev.data);
       this.worker.onerror = (ev) => this.fail(ev.message || "worker error");
-      this.worker.postMessage({ type: "init", modelBase: `${base}models/` });
+      this.worker.postMessage({ type: "init", modelBase: `${base}models/`, wasmBase: `${base}ort/` });
     } catch (e) {
       this.fail(String(e));
     }
@@ -67,6 +74,10 @@ class Engine {
   }
 
   private fail(error: string) {
+    this.workerReady = false;
+    // Release anything waiting for an embedding so callers fall back to keyword rules.
+    for (const cb of this.pending.values()) cb(null);
+    this.pending.clear();
     if (this.status.state !== "failed") this.set({ state: "failed", error });
   }
 
@@ -90,48 +101,57 @@ class Engine {
   }
 
   private embed(text: string): Promise<number[] | null> {
-    if (!this.worker || !this.workerReady) return Promise.resolve(null);
+    const worker = this.worker;
+    if (!worker || !this.workerReady) return Promise.resolve(null);
     const id = this.nextId++;
-    const { promise, resolve } = Promise.withResolvers<number[] | null>();
-    this.pending.set(id, resolve);
-    this.worker.postMessage({ type: "embed", id, text });
-    return promise;
+    // Executor form (not Promise.withResolvers) keeps the app working on older Safari/iPadOS.
+    return new Promise((resolve) => {
+      this.pending.set(id, resolve);
+      worker.postMessage({ type: "embed", id, text });
+    });
   }
 
-  async diagnose(item: Item, answerKey: string, text: string): Promise<Diagnosis> {
-    const choice = item.choices.find((c) => c.key === answerKey);
-    const isCorrect = !!choice?.correct;
+  async diagnose(item: Item, answerKey: string, text: string, { rulesFirst = true }: DiagnoseOptions = {}): Promise<Diagnosis> {
+    const isCorrect = !!item.choices.find((c) => c.key === answerKey)?.correct;
     const trimmed = text.trim();
     if (trimmed.length < 3) {
       return { isCorrect, reason: "neither", misconception: null, certainty: 1, source: "answer", abstain: false, suspected: null };
     }
-    // A keyword rule that names a specific faulty rule is the most precise signal for "right answer, wrong rule"
-    // (E1_shipped in eval/results), so it is checked first for correct answers.
-    const r = applyRules(RULES[item.id], trimmed, answerKey);
-    const ruleMis = r.matched && r.label !== "Correct" && r.label !== "Neither" ? r.label : null;
-    if (isCorrect && ruleMis) {
-      return { isCorrect, reason: "misconception", misconception: ruleMis, certainty: 1, source: "rules", abstain: false, suspected: null };
-    }
-    let modelGuess: Diagnosis | null = null;
-    if (this.status.state === "ready" && this.classifier) {
-      const vec = await this.embed(trimmed);
-      if (vec) {
-        const p = this.classifier.predict(trimmed, vec, item.template, isCorrect);
-        const parsed = parseLabel(p.label);
-        modelGuess = { ...parsed, isCorrect, certainty: p.proba, source: "model", abstain: p.proba < ABSTAIN_THRESHOLD, suspected: null };
-        if (isCorrect && parsed.reason === "misconception") {
-          const mass = p.ranked.filter((x) => x.label.startsWith("True_Misconception")).reduce((s, x) => s + x.proba, 0);
-          if (mass < LUCKY_THRESHOLD) {
-            // Too uncertain to tell a correct student their rule is faulty: treat as unexplained, keep the suspicion.
-            modelGuess = { ...modelGuess, reason: "neither", misconception: null, suspected: parsed.misconception };
-          }
-        }
-        if (!modelGuess.abstain) return modelGuess;
+    // 1. Right answer + a general (number-free) phrasing of a faulty rule: the most precise signal for
+    //    "right answer, wrong rule" (E1_shipped).
+    if (rulesFirst && isCorrect) {
+      const g = applyRules(RULES[item.id], trimmed, answerKey, { numberFree: true });
+      if (g.matched && g.label !== "Correct" && g.label !== "Neither") {
+        return { isCorrect, reason: "misconception", misconception: g.label, certainty: 1, source: "rules", abstain: false, suspected: null };
       }
     }
-    // Model unsure or unavailable: a specific keyword rule may still decide; otherwise ask for more.
+    // 2. The model.
+    let modelGuess: Diagnosis | null = null;
+    if (this.status.state === "ready" && this.classifier) {
+      try {
+        const vec = await this.embed(trimmed);
+        if (vec) {
+          const p = this.classifier.predict(trimmed, vec, item.template, isCorrect);
+          const parsed = parseLabel(p.label);
+          modelGuess = { ...parsed, isCorrect, certainty: p.proba, source: "model", abstain: p.proba < ABSTAIN_THRESHOLD, suspected: null };
+          if (isCorrect && parsed.reason === "misconception") {
+            const mass = p.ranked.filter((x) => x.label.startsWith("True_Misconception")).reduce((s, x) => s + x.proba, 0);
+            if (mass < LUCKY_THRESHOLD) {
+              // Too uncertain to tell a correct student their rule is faulty: treat as unexplained, keep the suspicion.
+              modelGuess = { ...modelGuess, reason: "neither", misconception: null, suspected: parsed.misconception };
+            }
+          }
+          if (!modelGuess.abstain) return modelGuess;
+        }
+      } catch {
+        modelGuess = null;
+      }
+    }
+    // 3. Model unsure or unavailable: any keyword rule (including number-specific ones) may decide;
+    //    otherwise the student is asked to explain more.
+    const r = applyRules(RULES[item.id], trimmed, answerKey);
     if (r.matched && r.label === "Correct") return { isCorrect, reason: "correct", misconception: null, certainty: 1, source: "rules", abstain: false, suspected: null };
-    if (ruleMis) return { isCorrect, reason: "misconception", misconception: ruleMis, certainty: 1, source: "rules", abstain: false, suspected: null };
+    if (r.matched && r.label !== "Neither") return { isCorrect, reason: "misconception", misconception: r.label, certainty: 1, source: "rules", abstain: false, suspected: null };
     if (modelGuess) return modelGuess;
     return { isCorrect, reason: "neither", misconception: null, certainty: 0, source: "rules", abstain: !r.matched, suspected: null };
   }

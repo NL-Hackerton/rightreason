@@ -18,6 +18,9 @@ export interface ClassSummary {
   accuracy: number;
   understanding: number;
   luckyShare: number;
+  /** Re-explanations after a counterexample, and how many were judged sound. */
+  repairAttempts: number;
+  repaired: number;
   confidentWrong: Attempt[];
   items: ItemSummary[];
   misconceptions: { itemId: string; key: string; name: string; count: number }[];
@@ -59,6 +62,8 @@ export function summarize(attempts: Attempt[]): ClassSummary {
     accuracy: pct(attempts.filter((x) => x.isCorrect).length, n),
     understanding: pct(attempts.filter((x) => understood(x.verdict)).length, n),
     luckyShare: pct(attempts.filter((x) => x.verdict === "lucky").length, attempts.filter((x) => x.isCorrect).length),
+    repairAttempts: attempts.filter((x) => x.repaired !== null && x.repaired !== undefined).length,
+    repaired: attempts.filter((x) => x.repaired === true).length,
     confidentWrong: attempts.filter((x) => x.verdict === "confident-misconception"),
     items,
     misconceptions: [...mis.values()].sort((p, q) => q.count - p.count),

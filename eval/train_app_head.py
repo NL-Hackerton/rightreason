@@ -14,7 +14,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from features import ROOT, Featurizer, allowed_mask, app_templates, class_templates_of, load_synthetic, masked_proba
+from features import (ROOT, Featurizer, allowed_mask, app_templates, class_templates_of, load_synthetic, masked_proba,
+                      quantize_int8)
 
 
 def main() -> None:
@@ -33,9 +34,7 @@ def main() -> None:
     clf = LogisticRegression(max_iter=4000, C=args.C, random_state=0).fit(X, syn["label"].values)
     ctemps = class_templates_of(syn)
 
-    coef = clf.coef_.astype(np.float32)
-    scale = np.abs(coef).max(axis=1, keepdims=True) / 127.0
-    q = np.clip(np.round(coef / scale), -127, 127).astype(np.int8)
+    q, scale = quantize_int8(clf.coef_)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "classifier.bin").write_bytes(q.tobytes())

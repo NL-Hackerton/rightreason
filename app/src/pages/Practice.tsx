@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import probesData from "../content/probes.json";
 import type { CheckItem, Item, Probe, ProbeBank } from "../content/types";
-import { ChoiceList } from "../components/ChoiceList";
-import { RichText } from "../components/Tex";
+import { AnswerChoices, ChoiceList } from "../components/ChoiceList";
+import { RichText, Tex } from "../components/Tex";
 import { engine, ITEMS } from "../ml/engine";
 import { VERDICT_TEXT, verdictOf, type Diagnosis, type VerdictKind } from "../ml/verdict";
 import { saveAttempt, type Attempt } from "../state/session";
@@ -22,7 +22,7 @@ export interface Prefill {
   explanation: string;
 }
 
-type Step = "answer" | "thinking" | "clarify" | "verdict" | "probe" | "explain" | "check" | "done";
+type Step = "answer" | "thinking" | "clarify" | "verdict" | "probe" | "explain" | "reexplain" | "check" | "done";
 
 function misconceptionName(item: Item, key: string | null): string | null {
   if (!key) return null;
@@ -58,11 +58,14 @@ export function PracticeItem({ item, index, total, prefill, onNext }: {
   const [target, setTarget] = useState<string | null>(null);
   const [probeAnswer, setProbeAnswer] = useState<string | null>(null);
   const [checkAnswer, setCheckAnswer] = useState<string | null>(null);
+  const [retell, setRetell] = useState("");
+  const [retellResult, setRetellResult] = useState<"sound" | "not-yet" | null>(null);
   const attempt = useRef<Attempt | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    headingRef.current?.focus();
+    (step === "done" ? doneRef.current : headingRef.current)?.focus();
   }, [step]);
 
   const probe: Probe | null = target ? BANK.probes[`${item.id}:${target}`] ?? null : null;
@@ -86,7 +89,7 @@ export function PracticeItem({ item, index, total, prefill, onNext }: {
     attempt.current = {
       itemId: item.id, answerKey: answer, isCorrect: d.isCorrect, confidence, explanation,
       verdict: v, misconception: d.reason === "misconception" ? d.misconception : null, source: d.source,
-      probeCorrect: null, checkCorrect: null, at: Date.now(),
+      probeCorrect: null, checkCorrect: null, repaired: null, at: Date.now(),
     };
     saveAttempt(attempt.current);
     setStep("verdict");
@@ -206,31 +209,73 @@ export function PracticeItem({ item, index, total, prefill, onNext }: {
         </section>
       )}
 
-      {probe && (step === "probe" || step === "explain" || step === "check" || step === "done") && (
+      {probe && (step === "probe" || step === "explain" || step === "reexplain" || step === "check" || step === "done") && (
         <section className="panel probe">
           <h3 tabIndex={-1} ref={step === "probe" ? headingRef : undefined}>Does the rule still work?</h3>
           <p className="stem-sm"><RichText text={probe.stem} /></p>
-          <ChoiceList
+          <AnswerChoices
             name={`p-${item.id}`}
             choices={probe.choices}
-            value={probeAnswer}
-            onChange={(k) => {
+            answered={probeAnswer}
+            onSubmit={(k) => {
               setProbeAnswer(k);
               record({ probeCorrect: !!probe.choices.find((c) => c.key === k)?.correct });
               setStep("explain");
             }}
-            disabled={step !== "probe"}
-            reveal={step !== "probe"}
           />
           {step !== "probe" && (
             <div aria-live="polite">
+              <h4 className="sr-only" tabIndex={-1} ref={step === "explain" ? headingRef : undefined}>What happened</h4>
               {probe.choices.find((c) => c.key === probeAnswer)?.correct && (
                 <p className="good-note">Correct. This is exactly where a common shortcut breaks:</p>
               )}
               <p className="reveal">{probe.reveal}</p>
               <p><strong>The idea that always works:</strong> {probe.explain}</p>
-              {step === "explain" && <button className="btn primary" onClick={() => setStep("check")}>One more to check</button>}
+              {step === "explain" && (
+                <button className="btn primary" onClick={() => setStep("reexplain")}>Explain the first question again</button>
+              )}
             </div>
+          )}
+        </section>
+      )}
+
+      {probe && (step === "reexplain" || ((step === "check" || step === "done") && retellResult)) && (
+        <section className="panel">
+          <h3 tabIndex={-1} ref={step === "reexplain" ? headingRef : undefined}>In your own words</h3>
+          <p>
+            Back to the first question: <RichText text={item.stem} /> The answer is{" "}
+            <Tex tex={item.choices.find((c) => c.correct)!.tex} />. Explain why, using the idea that always works.
+          </p>
+          <textarea
+            value={retell}
+            onChange={(e) => setRetell(e.target.value)}
+            rows={2}
+            maxLength={400}
+            disabled={step !== "reexplain" || retellResult !== null}
+            aria-label="Explain the first question again"
+          />
+          {step === "reexplain" && retellResult === null && (
+            <div className="row">
+              <button
+                className="btn primary"
+                disabled={retell.trim().length < 3}
+                onClick={async () => {
+                  const correctKey = item.choices.find((c) => c.correct)!.key;
+                  const d = await engine.diagnose(item, correctKey, retell, { rulesFirst: false });
+                  const ok = d.reason === "correct" && !d.abstain;
+                  setRetellResult(ok ? "sound" : "not-yet");
+                  record({ repaired: ok });
+                }}
+              >
+                Check my new reasoning
+              </button>
+              <button className="btn" onClick={() => setStep("check")}>Skip</button>
+            </div>
+          )}
+          {retellResult === "sound" && <p className="good-note" aria-live="polite">That reasoning holds up. The faulty rule has been replaced.</p>}
+          {retellResult === "not-yet" && <p aria-live="polite">Not quite yet. {nudge?.hint}</p>}
+          {step === "reexplain" && retellResult !== null && (
+            <button className="btn primary" onClick={() => setStep("check")}>One more to check</button>
           )}
         </section>
       )}
@@ -241,6 +286,7 @@ export function PracticeItem({ item, index, total, prefill, onNext }: {
           check={(probe?.check ?? followUp)!}
           value={checkAnswer}
           focusRef={step === "check" ? headingRef : undefined}
+          doneRef={step === "done" ? doneRef : undefined}
           onAnswer={(k, ok) => {
             setCheckAnswer(k);
             record({ checkCorrect: ok });
@@ -259,27 +305,26 @@ export function PracticeItem({ item, index, total, prefill, onNext }: {
   );
 }
 
-function CheckPanel({ id, check, value, onAnswer, done, focusRef }: {
+function CheckPanel({ id, check, value, onAnswer, done, focusRef, doneRef }: {
   id: string;
   check: CheckItem;
   value: string | null;
   onAnswer: (key: string, ok: boolean) => void;
   done: boolean;
   focusRef?: React.Ref<HTMLHeadingElement>;
+  doneRef?: React.Ref<HTMLParagraphElement>;
 }) {
   return (
     <section className="panel">
       <h3 tabIndex={-1} ref={focusRef}>Check</h3>
       <p className="stem-sm"><RichText text={check.stem} /></p>
-      <ChoiceList
+      <AnswerChoices
         name={`k-${id}`}
         choices={check.choices}
-        value={value}
-        onChange={(k) => onAnswer(k, !!check.choices.find((c) => c.key === k)?.correct)}
-        disabled={done}
-        reveal={done}
+        answered={value}
+        onSubmit={(k) => onAnswer(k, !!check.choices.find((c) => c.key === k)?.correct)}
       />
-      {done && <p aria-live="polite">{check.why}</p>}
+      {done && <p aria-live="polite" tabIndex={-1} ref={doneRef}>{check.why}</p>}
     </section>
   );
 }

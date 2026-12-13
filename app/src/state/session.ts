@@ -12,6 +12,8 @@ export interface Attempt {
   source: "model" | "rules" | "answer";
   probeCorrect: boolean | null;
   checkCorrect: boolean | null;
+  /** After the counterexample, the student's re-explanation of the original question was judged sound. */
+  repaired: boolean | null;
   at: number;
 }
 

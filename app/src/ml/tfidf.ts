@@ -42,7 +42,8 @@ export function charWbNgrams(text: string, [lo, hi]: [number, number]): string[]
 export function tfidf(grams: string[], spec: VocabSpec): SparseVec {
   const counts = new Map<number, number>();
   for (const g of grams) {
-    const j = spec.vocab[g];
+    // Own properties only: tokens such as "constructor" must not resolve to Object.prototype members.
+    const j = Object.hasOwn(spec.vocab, g) ? spec.vocab[g] : undefined;
     if (j !== undefined) counts.set(j, (counts.get(j) ?? 0) + 1);
   }
   let norm = 0;

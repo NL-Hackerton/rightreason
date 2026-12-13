@@ -6,7 +6,7 @@ import { AutoModel, AutoTokenizer, env, mean_pooling, type PreTrainedModel, type
 
 const MODEL_ID = "Xenova/all-MiniLM-L6-v2";
 
-type InMsg = { type: "init"; modelBase: string } | { type: "embed"; id: number; text: string };
+type InMsg = { type: "init"; modelBase: string; wasmBase: string } | { type: "embed"; id: number; text: string };
 
 let tokenizer: PreTrainedTokenizer | null = null;
 let model: PreTrainedModel | null = null;
@@ -18,6 +18,8 @@ self.onmessage = async (ev: MessageEvent<InMsg>) => {
       env.allowRemoteModels = false;
       env.allowLocalModels = true;
       env.localModelPath = new URL(msg.modelBase).pathname;
+      // Serve the ONNX Runtime WebAssembly files from this site instead of a CDN.
+      if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = msg.wasmBase;
       [tokenizer, model] = await Promise.all([
         AutoTokenizer.from_pretrained(MODEL_ID),
         AutoModel.from_pretrained(MODEL_ID, {

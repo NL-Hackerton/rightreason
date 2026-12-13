@@ -67,24 +67,37 @@ export function Teacher() {
     }
     setBusy(true);
     const out: Row[] = [];
-    for (const [r, cells] of table.slice(1).entries()) {
-      const item = ITEMS.find((it) => it.id === cells[col("item")]?.trim());
-      const answer = cells[col("answer")]?.trim().toUpperCase();
-      const confidence = Math.min(4, Math.max(1, Number(cells[col("confidence")]) || 2));
-      if (!item || !answer) continue;
-      const explanation = cells[col("explanation")] ?? "";
-      const d = await engine.diagnose(item, answer, explanation);
-      out.push({
-        student: col("student") >= 0 ? cells[col("student")] : `Row ${r + 1}`,
-        itemId: item.id, answerKey: answer, isCorrect: d.isCorrect, confidence, explanation,
-        verdict: verdictOf(d, confidence), misconception: d.reason === "misconception" ? d.misconception : null,
-        source: d.source, probeCorrect: null, checkCorrect: null, at: Date.now() + r,
-      });
+    const skipped: string[] = [];
+    const CONF_WORDS: Record<string, number> = { guessed: 1, unsure: 2, "fairly sure": 3, certain: 4 };
+    try {
+      for (const [r, cells] of table.slice(1).entries()) {
+        const line = r + 2;
+        const itemId = cells[col("item")]?.trim().toLowerCase() ?? "";
+        const item = ITEMS.find((it) => it.id === itemId);
+        const answer = cells[col("answer")]?.trim().toUpperCase() ?? "";
+        const rawConf = cells[col("confidence")]?.trim().toLowerCase() ?? "";
+        const confidence = CONF_WORDS[rawConf] ?? Number(rawConf);
+        if (!item) { skipped.push(`line ${line}: unknown item "${itemId}"`); continue; }
+        if (!item.choices.some((c) => c.key === answer)) { skipped.push(`line ${line}: answer must be one of ${item.choices.map((c) => c.key).join(", ")}`); continue; }
+        if (!Number.isInteger(confidence) || confidence < 1 || confidence > 4) { skipped.push(`line ${line}: confidence must be 1-4 or guessed/unsure/fairly sure/certain`); continue; }
+        const explanation = cells[col("explanation")] ?? "";
+        const d = await engine.diagnose(item, answer, explanation);
+        out.push({
+          student: col("student") >= 0 ? cells[col("student")] : `Row ${line}`,
+          itemId: item.id, answerKey: answer, isCorrect: d.isCorrect, confidence, explanation,
+          verdict: verdictOf(d, confidence), misconception: d.reason === "misconception" ? d.misconception : null,
+          source: d.source, probeCorrect: null, checkCorrect: null, repaired: null, at: Date.now() + r,
+        });
+      }
+    } finally {
+      setBusy(false);
     }
     setPasted(out);
-    setBusy(false);
     setSource("pasted");
-    if (!out.length) setCsvError("No rows matched an item id. Use ids such as neg-sub or frac-add.");
+    if (skipped.length) {
+      setCsvError(`${out.length} row(s) analysed, ${skipped.length} skipped. ${skipped.slice(0, 5).join("; ")}${skipped.length > 5 ? "; …" : ""}. Item ids: ${ITEMS.map((i) => i.id).join(", ")}.`);
+    }
+    if (!out.length && !skipped.length) setCsvError("No data rows found below the header line.");
   }
 
   const dueDate = new Date(Date.now() + 7 * 864e5).toLocaleDateString("en-GB", { weekday: "short", month: "short", day: "numeric" });
@@ -128,6 +141,11 @@ export function Teacher() {
             <div className="accent"><span className="big">{pct(s.understanding)}</span><span>correct with sound reasoning</span></div>
             <div><span className="big">{pct(s.luckyShare)}</span><span>of correct answers rest on a faulty rule</span></div>
           </section>
+          {s.repairAttempts > 0 && (
+            <p className="muted">
+              After a counterexample, {s.repaired} of {s.repairAttempts} re-explanations were judged sound (faulty rule replaced).
+            </p>
+          )}
 
           <h2>By question</h2>
           <table className="grid">
