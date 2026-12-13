@@ -64,7 +64,7 @@ export function summarize(attempts: Attempt[]): ClassSummary {
     luckyShare: pct(attempts.filter((x) => x.verdict === "lucky").length, attempts.filter((x) => x.isCorrect).length),
     repairAttempts: attempts.filter((x) => x.repaired !== null && x.repaired !== undefined).length,
     repaired: attempts.filter((x) => x.repaired === true).length,
-    confidentWrong: attempts.filter((x) => x.verdict === "confident-misconception"),
+    confidentWrong: attempts.filter((x) => x.verdict === "confident-misconception" && x.misconception !== "Irrelevant"),
     items,
     misconceptions: [...mis.values()].sort((p, q) => q.count - p.count),
   };
