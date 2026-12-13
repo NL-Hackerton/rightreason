@@ -47,15 +47,16 @@ The shipped classifier was trained only on synthetic text and tested on all **19
 | Model (tested on real MAP explanations, 8 question types) | Category accuracy | Macro-F1 | MAP@3 | "Right answer, flawed reason" precision / recall |
 |---|---|---|---|---|
 | **RightReason (synthetic-trained, shipped)** | **73.3%** | **0.553** | **0.808** | **73.3% / 55.8%** |
-| Most common label | 54.4% | 0.300 | – | – |
-| Keyword rules only | 45.8% | 0.327 | – | – |
-| Word/character features only | 72.1% | 0.536 | – | – |
-| Sentence embedding only | 71.8% | 0.541 | – | – |
+| Most common label | 54.4% | 0.300 | 0.409 | 48.0% / 42.6% |
+| Keyword rules only | 45.8% | 0.327 | 0.463 | 36.6% / 96.3% |
+| Word/character features only | 72.1% | 0.536 | 0.803 | 69.1% / 56.3% |
+| Sentence embedding only | 71.8% | 0.541 | 0.798 | 69.7% / 58.1% |
 | Upper bound: same features trained on real MAP data (5-fold, near-duplicates grouped) | 84.8% | 0.740 | 0.918 | 81.2% / 73.1% |
 
-- **Guarded verdicts.** With the app's decision rule (keyword rule first, model at ≥ 0.5, "lucky answer" only at ≥ 0.8 model probability or a matching rule), 94.8% of explanations get a verdict immediately, 75.3% of those correct at category level. Of the 186 "right answer, shaky reason" verdicts, 52.2% were coded by experts as a misconception, 32.8% as an explanation that did not justify the answer, and 15.1% as sound reasoning.
+- **Guarded verdicts.** With the app's decision rule (keyword rule first, model at ≥ 0.5, "lucky answer" only at ≥ 0.8 model probability or a matching rule), 94.8% of explanations get a verdict immediately, 75.3% of those correct at category level. Of the 186 "right answer, shaky reason" verdicts, 97 (52%) were coded by experts as a misconception, 61 (33%) as an explanation that did not justify the answer, and 28 (15%) as sound reasoning.
 - **Class-level estimate.** For random classes of 30 real students, the predicted understanding rate was on average 6.5 percentage points from the true rate.
 - **Unseen questions.** Trained on 14 questions and tested on the 15th (category level only), accuracy drops to 55.4% (macro-F1 0.356): each new question type needs its own rule descriptions and synthetic data.
+- **Speed (measured on the deployed site, desktop Chrome, fast connection).** Model ready 4.4 s after a cold first visit (about 50 MB of model and runtime files, cached afterwards; 0.2 s on later visits). A verdict takes about 0.14 s. Keyword rules answer instantly while the model loads.
 
 ### Limitations
 

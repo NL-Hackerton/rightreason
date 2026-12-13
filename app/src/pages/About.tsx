@@ -28,7 +28,7 @@ interface Evaluation {
 }
 
 const ev = evaluation as unknown as Evaluation;
-const p = (x: number) => `${(100 * x).toFixed(1)}%`;
+const p = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 const f = (x: number) => x.toFixed(3);
 
 const BASELINE_NAMES: Record<string, string> = {
@@ -85,9 +85,9 @@ export function About() {
         With these guards, the app gave {p(ev.E1_shipped.coverage_without_follow_up)} of real explanations a verdict
         straight away ({p(ev.E1_shipped.covered.category_accuracy)} correct at category level). Of its{" "}
         {ev.E1_shipped.lucky_verdicts} “right answer, shaky reason” verdicts,{" "}
-        {p(ev.E1_shipped.lucky_verdicts_true_label_share.True_Misconception ?? 0)} were rated by human experts as a
-        misconception, {p(ev.E1_shipped.lucky_verdicts_true_label_share.True_Neither ?? 0)} as an explanation that did
-        not justify the answer, and {p(ev.E1_shipped.lucky_verdicts_true_label_share.True_Correct ?? 0)} as sound
+        {Math.round(100 * (ev.E1_shipped.lucky_verdicts_true_label_share.True_Misconception ?? 0))}% were rated by human experts as a
+        misconception, {Math.round(100 * (ev.E1_shipped.lucky_verdicts_true_label_share.True_Neither ?? 0))}% as an explanation that did
+        not justify the answer, and {Math.round(100 * (ev.E1_shipped.lucky_verdicts_true_label_share.True_Correct ?? 0))}% as sound
         reasoning.
       </p>
       <p>How the certainty threshold trades coverage for precision (model alone):</p>
@@ -109,7 +109,7 @@ export function About() {
       <h2>Class-level estimate</h2>
       <p>
         For random classes of {ev.E6.class_size} real students, the predicted share of “right answer, sound reason” was on
-        average {p(ev.E6.overall_mae)} away from the true share.
+        average {(Math.round(ev.E6.overall_mae * 1000) / 10).toFixed(1)} percentage points away from the true share.
       </p>
       <h2>Limits</h2>
       <ul>
