@@ -4,7 +4,7 @@
 
 - **Live prototype:** https://nl-hackerton.github.io/rightreason/
 - **30-second example:** https://nl-hackerton.github.io/rightreason/#/demo
-- **Demo video (1:38):** https://youtu.be/CXsbg4H5fQY
+- **Demo video (1:50):** https://youtu.be/Lr5jilX4-ME
 - Built for [ConstructEd 2026](https://constructed-2026.devpost.com/).
 
 ![Student flow: a correct answer with a faulty reason, followed by a counterexample](docs/screenshots/student-flow.png)
