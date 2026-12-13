@@ -234,6 +234,13 @@ def main() -> None:
                 f2 = Featurizer(apps, **kw)
                 c2 = fit(f2, syn, args.C)
                 e3[name] = metrics(y, predict(f2, c2, mp8, ctemps), c2.classes_)
+            # Ablation: first synthetic round only (short label descriptions, four styles).
+            r1 = (syn["round"] == 1).values
+            syn1 = syn[r1].copy()
+            syn1.attrs["emb"] = syn.attrs["emb"][r1]
+            f1 = Featurizer(apps)
+            c1 = fit(f1, syn1, args.C)
+            e3["synthetic_round1_only"] = metrics(y, predict(f1, c1, mp8, class_templates_of(syn1)), c1.classes_)
             res["E3"] = e3
             print("E3", {k: (v["category_accuracy"], v["category_macro_f1"]) for k, v in e3.items()}, flush=True)
         if "E5" in run:

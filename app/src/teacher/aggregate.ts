@@ -33,7 +33,8 @@ export function summarize(attempts: Attempt[]): ClassSummary {
     if (!a.length) continue;
     const local = new Map<string, number>();
     for (const x of a) {
-      if (!x.misconception) continue;
+      // "Irrelevant" (an unrelated method) is not a named rule a teacher can re-teach; it still counts against understanding.
+      if (!x.misconception || x.misconception === "Irrelevant") continue;
       local.set(x.misconception, (local.get(x.misconception) ?? 0) + 1);
       const k = `${item.id}:${x.misconception}`;
       const cur = mis.get(k) ?? { itemId: item.id, key: x.misconception, name: item.misconceptions[x.misconception]?.name ?? x.misconception, count: 0 };

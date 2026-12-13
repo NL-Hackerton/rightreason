@@ -36,6 +36,7 @@ const BASELINE_NAMES: Record<string, string> = {
   keyword_rules: "Keyword rules (app fallback)",
   tfidf_only_synthetic: "Word/character features only",
   embedding_only_synthetic: "Sentence embedding only",
+  synthetic_round1_only: "Shipped features, first synthetic round only",
 };
 
 export function About() {
